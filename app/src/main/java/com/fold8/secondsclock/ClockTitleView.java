@@ -1,47 +1,56 @@
 package com.fold8.secondsclock;
 
-import android.animation.Animator;
-import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Paint;
-import android.icu.text.BreakIterator;
-import android.text.Layout;
+import android.os.SystemClock;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.ViewConfiguration;
-import android.view.animation.LinearInterpolator;
 import android.widget.TextView;
 
 import java.util.ArrayList;
 import java.util.List;
 
-/** A heading whose text briefly scatters and settles back into place when tapped. */
+/** The title scatters under a finger and reforms when the gesture ends. */
 final class ClockTitleView extends TextView {
     private static final int VIOLET = 0xFFB694FF;
     private static final int MAX_CAPTURE_WIDTH = 680;
     private static final int MAX_CAPTURE_HEIGHT = 200;
-    private static final long BURST_DURATION_MS = 920;
+    private static final int MAX_SAMPLE_CELLS = 8500;
+    private static final int NO_POINTER = -1;
+    private static final long SETTLE_MS = 640;
+    private static final float SPRING = 145f;
+    private static final float DAMPING = 13f;
 
     private final Paint points = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint ring = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Runnable frame = this::advanceFrame;
     private final int touchSlop;
     private final float density;
-    private ValueAnimator animator;
-    private Burst burst;
-    private float progress;
-    private float downX;
-    private float downY;
-    private boolean validTap;
-    private float tapX = Float.NaN;
-    private float tapY = Float.NaN;
+    private final float pushRadius;
+    private final float maxSpeed;
+
+    private Dust dust;
+    private boolean framePosted;
+    private long lastFrameAt;
+    private long releasedAt;
+    private float textOpacity;
+
+    private boolean ownsTouch;
+    private int pointerId = NO_POINTER;
+    private boolean isTap;
+    private boolean sendingTouchClick;
+    private float downX, downY;
+    private float fingerX, fingerY;
 
     ClockTitleView(Context context) {
         super(context);
         density = getResources().getDisplayMetrics().density;
+        pushRadius = 60f * density;
+        maxSpeed = 850f * density;
         touchSlop = ViewConfiguration.get(context).getScaledTouchSlop();
         setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
         setMinHeight(Math.round(50 * density));
@@ -49,88 +58,200 @@ final class ClockTitleView extends TextView {
         setFocusable(true);
         setClickable(true);
         points.setStrokeCap(Paint.Cap.ROUND);
-        ring.setColor(VIOLET);
-        ring.setStrokeWidth(1.2f * density);
-        ring.setStyle(Paint.Style.STROKE);
     }
 
     @Override public boolean performClick() {
         super.performClick();
-        float x = Float.isNaN(tapX) ? getWidth() / 2f : tapX;
-        float y = Float.isNaN(tapY) ? getHeight() / 2f : tapY;
-        tapX = tapY = Float.NaN;
-        animateLetters(x, y);
+        if (!sendingTouchClick && pointerId == NO_POINTER && motionAllowed() && prepareDust()) {
+            // Keyboard or accessibility activation has no finger position.
+            disturb(getWidth() / 2f, getHeight() / 2f, 0f, 0f, true);
+            releaseDust();
+        }
         return true;
     }
 
     @Override public boolean onTouchEvent(MotionEvent event) {
-        switch (event.getActionMasked()) {
-            case MotionEvent.ACTION_DOWN:
-                validTap = true;
-                downX = event.getX();
-                downY = event.getY();
-                tapX = tapY = Float.NaN;
-                break;
+        int action = event.getActionMasked();
+        if (action == MotionEvent.ACTION_DOWN) {
+            if (!motionAllowed() || !prepareDust()) return super.onTouchEvent(event);
+            ownsTouch = true;
+            isTap = true;
+            pointerId = event.getPointerId(0);
+            downX = fingerX = event.getX();
+            downY = fingerY = event.getY();
+            setPressed(true);
+            if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(true);
+            disturb(fingerX, fingerY, 0f, 0f, true);
+            scheduleFrame();
+            return true;
+        }
+        if (!ownsTouch) return super.onTouchEvent(event);
+
+        switch (action) {
             case MotionEvent.ACTION_MOVE:
-                validTap &= stayedNearDown(event);
+                if (pointerId != NO_POINTER) {
+                    int index = event.findPointerIndex(pointerId);
+                    if (index >= 0) moveFinger(event.getX(index), event.getY(index));
+                }
                 break;
             case MotionEvent.ACTION_POINTER_DOWN:
-            case MotionEvent.ACTION_CANCEL:
-                validTap = false;
+                isTap = false;
+                break;
+            case MotionEvent.ACTION_POINTER_UP:
+                if (event.getPointerId(event.getActionIndex()) == pointerId) endTouch();
                 break;
             case MotionEvent.ACTION_UP:
-                if (!validTap || !stayedNearDown(event)) {
-                    MotionEvent cancel = MotionEvent.obtain(event);
-                    cancel.setAction(MotionEvent.ACTION_CANCEL);
+                boolean click = pointerId != NO_POINTER && isTap && stayedNearDown(event.getX(), event.getY());
+                endTouch();
+                ownsTouch = false;
+                if (click) {
+                    sendingTouchClick = true;
                     try {
-                        return super.onTouchEvent(cancel);
+                        performClick();
                     } finally {
-                        cancel.recycle();
+                        sendingTouchClick = false;
                     }
                 }
-                tapX = event.getX();
-                tapY = event.getY();
-                validTap = false;
+                break;
+            case MotionEvent.ACTION_CANCEL:
+                endTouch();
+                ownsTouch = false;
                 break;
             default:
                 break;
         }
-        return super.onTouchEvent(event);
+        return true;
     }
 
-    private boolean stayedNearDown(MotionEvent event) {
-        float dx = event.getX() - downX;
-        float dy = event.getY() - downY;
+    private void moveFinger(float x, float y) {
+        // Let the page take over a vertical swipe after it leaves the title.
+        if (y < -touchSlop || y > getHeight() + touchSlop) {
+            endTouch();
+            return;
+        }
+        if (x == fingerX && y == fingerY) return;
+        isTap &= stayedNearDown(x, y);
+        disturb(x, y, x - fingerX, y - fingerY, false);
+        fingerX = x;
+        fingerY = y;
+        scheduleFrame();
+    }
+
+    private boolean stayedNearDown(float x, float y) {
+        float dx = x - downX;
+        float dy = y - downY;
         return dx * dx + dy * dy <= touchSlop * touchSlop;
     }
 
-    private void animateLetters(float x, float y) {
-        clearBurst();
-        if (!isAttachedToWindow() || !isShown() || !ValueAnimator.areAnimatorsEnabled()) return;
-        Burst captured = capture(x, y);
-        if (captured == null) return;
-        burst = captured;
-        animator = ValueAnimator.ofFloat(0f, 1f);
-        animator.setDuration(BURST_DURATION_MS);
-        animator.setInterpolator(new LinearInterpolator());
-        animator.addUpdateListener(value -> {
-            progress = (float) value.getAnimatedValue();
-            invalidate();
-        });
-        animator.addListener(new AnimatorListenerAdapter() {
-            @Override public void onAnimationEnd(Animator ended) {
-                if (animator == ended) clearBurst();
-            }
-        });
-        animator.start();
+    private void endTouch() {
+        if (pointerId == NO_POINTER) return;
+        pointerId = NO_POINTER;
+        isTap = false;
+        setPressed(false);
+        if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(false);
+        releaseDust();
     }
 
-    @SuppressLint("WrongCall") // Capture just the native text, excluding the view background and overlays.
-    private Burst capture(float originX, float originY) {
-        Layout layout = getLayout();
+    private boolean motionAllowed() {
+        return isEnabled() && isAttachedToWindow() && isShown() && ValueAnimator.areAnimatorsEnabled();
+    }
+
+    private boolean prepareDust() {
+        if (dust == null) dust = capture();
+        if (dust == null) return false;
+        textOpacity = 0f;
+        lastFrameAt = SystemClock.uptimeMillis();
+        return true;
+    }
+
+    private void releaseDust() {
+        releasedAt = SystemClock.uptimeMillis();
+        scheduleFrame();
+    }
+
+    private void disturb(float x, float y, float moveX, float moveY, boolean firstTouch) {
+        float carryX = limit(moveX, 22f * density);
+        float carryY = limit(moveY, 22f * density);
+        float reachSquared = pushRadius * pushRadius;
+        float kick = (firstTouch ? 9f : 2.8f) * density;
+        float momentum = (firstTouch ? 320f : 75f) * density;
+        for (Particle dot : dust.particles) {
+            float dx = dot.x - x;
+            float dy = dot.y - y;
+            float distanceSquared = dx * dx + dy * dy;
+            if (distanceSquared >= reachSquared) continue;
+            float distance = (float) Math.sqrt(distanceSquared);
+            float influence = 1f - distance / pushRadius;
+            influence *= influence;
+            float outwardX = distance > .01f ? dx / distance : (dot.violet ? 1f : -1f);
+            float outwardY = distance > .01f ? dy / distance : -.6f;
+            dot.x += influence * (outwardX * kick + carryX * .27f);
+            dot.y += influence * (outwardY * kick + carryY * .27f);
+            dot.vx = limit(dot.vx + influence * (outwardX * momentum + carryX * 9f), maxSpeed);
+            dot.vy = limit(dot.vy + influence * (outwardY * momentum + carryY * 9f), maxSpeed);
+        }
+        invalidate();
+    }
+
+    private void scheduleFrame() {
+        if (!framePosted) {
+            framePosted = true;
+            postOnAnimation(frame);
+        }
+    }
+
+    private void advanceFrame() {
+        framePosted = false;
+        if (dust == null) return;
+        long now = SystemClock.uptimeMillis();
+        boolean held = pointerId != NO_POINTER;
+        long releasedFor = held ? 0 : now - releasedAt;
+        if (!motionAllowed() || releasedFor >= SETTLE_MS) {
+            clearDust();
+            return;
+        }
+
+        // Short integration steps keep the spring stable on both 60Hz and 120Hz displays.
+        float seconds = Math.max(0, Math.min(40, now - lastFrameAt)) / 1000f;
+        int steps = Math.max(1, (int) Math.ceil(seconds * 120f));
+        for (int step = 0; step < steps; step++) integrate(seconds / steps, held);
+        lastFrameAt = now;
+        textOpacity = smooth((releasedFor - 320f) / (SETTLE_MS - 320f));
+        invalidate();
+        scheduleFrame();
+    }
+
+    private void integrate(float step, boolean held) {
+        float reachSquared = pushRadius * pushRadius;
+        float damping = 1f - DAMPING * step;
+        float repulsion = 10500f * density;
+        for (Particle dot : dust.particles) {
+            float ax = (dot.homeX - dot.x) * SPRING;
+            float ay = (dot.homeY - dot.y) * SPRING;
+            if (held) {
+                float dx = dot.x - fingerX;
+                float dy = dot.y - fingerY;
+                float distanceSquared = dx * dx + dy * dy;
+                if (distanceSquared > .0001f && distanceSquared < reachSquared) {
+                    float distance = (float) Math.sqrt(distanceSquared);
+                    float influence = 1f - distance / pushRadius;
+                    float force = repulsion * influence * influence / distance;
+                    ax += dx * force;
+                    ay += dy * force;
+                }
+            }
+            dot.vx = limit((dot.vx + ax * step) * damping, maxSpeed);
+            dot.vy = limit((dot.vy + ay * step) * damping, maxSpeed);
+            dot.x += dot.vx * step;
+            dot.y += dot.vy * step;
+        }
+    }
+
+    @SuppressLint("WrongCall") // Rasterize the shaped title without its background or click highlight.
+    private Dust capture() {
         int width = getWidth();
         int height = getHeight();
-        if (layout == null || layout.getText().length() == 0 || width <= 0 || height <= 0) return null;
+        if (getLayout() == null || length() == 0 || width <= 0 || height <= 0) return null;
         float scale = Math.min(1f, Math.min((float) MAX_CAPTURE_WIDTH / width,
                 (float) MAX_CAPTURE_HEIGHT / height));
         int bitmapWidth = Math.max(1, Math.round(width * scale));
@@ -140,163 +261,117 @@ final class ClockTitleView extends TextView {
         try {
             Canvas canvas = new Canvas(snapshot);
             canvas.scale(scale, scale);
-            // Draw the native TextView so ligatures, mixed-direction runs and fallback fonts stay shaped.
+            // The native TextView shapes ligatures, mixed directions, and fallback fonts.
             super.onDraw(canvas);
             snapshot.getPixels(pixels, 0, bitmapWidth, 0, 0, bitmapWidth, bitmapHeight);
         } finally {
             snapshot.recycle();
         }
 
-        BreakIterator clusters = BreakIterator.getCharacterInstance(getTextLocale());
-        clusters.setText(layout.getText().toString());
-        int[] clusterStarts = new int[layout.getText().length() + 1];
-        int start = clusters.first();
-        for (int end = clusters.next(); end != BreakIterator.DONE; end = clusters.next()) {
-            for (int offset = start; offset < end; offset++) clusterStarts[offset] = start;
-            start = end;
-        }
-        clusterStarts[start] = start;
-        float left = getTotalPaddingLeft() - getScrollX();
-        float top = getTotalPaddingTop() - getScrollY();
-        int step = Math.max(2, Math.round(1.7f * density * scale));
+        int boundedStep = (int) Math.ceil(Math.sqrt((float) pixels.length / MAX_SAMPLE_CELLS));
+        int step = Math.max(2, Math.max(Math.round(1.7f * density * scale), boundedStep));
         List<Particle> particles = new ArrayList<>();
-        for (int sy = step / 2; sy < bitmapHeight; sy += step) {
-            float y = (sy + 0.5f) / scale;
-            int line = layout.getLineForVertical(Math.round(y - top));
-            for (int sx = step / 2; sx < bitmapWidth; sx += step) {
-                if ((pixels[sy * bitmapWidth + sx] >>> 24) < 90) continue;
-                float x = (sx + 0.5f) / scale;
-                int offset = layout.getOffsetForHorizontal(line, x - left);
-                int cluster = clusterStarts[Math.min(offset, clusterStarts.length - 1)];
-                float glyphX = left + layout.getPrimaryHorizontal(cluster);
-                particles.add(new Particle(x, y, glyphX, originX, width, density, cluster, particles.size()));
+        for (int y = step / 2; y < bitmapHeight; y += step) {
+            for (int x = step / 2; x < bitmapWidth; x += step) {
+                if ((pixels[y * bitmapWidth + x] >>> 24) < 90) continue;
+                boolean accent = (particles.size() * 13) % 7 < 3;
+                particles.add(new Particle((x + .5f) / scale, (y + .5f) / scale, accent));
             }
         }
-        return particles.isEmpty() ? null : new Burst(particles, originX, originY);
+        return particles.isEmpty() ? null : new Dust(particles.toArray(new Particle[0]));
     }
 
     @Override protected void onDraw(Canvas canvas) {
-        Burst current = burst;
+        Dust current = dust;
         if (current == null) {
             super.onDraw(canvas);
             return;
         }
-
-        float opacity = Math.max(1f - smooth(0f, .16f, progress), smooth(.64f, 1f, progress));
-        int layer = canvas.saveLayerAlpha(0, 0, getWidth(), getHeight(), Math.round(255f * opacity));
-        super.onDraw(canvas);
-        canvas.restoreToCount(layer);
-
+        if (textOpacity > 0f) {
+            int layer = canvas.saveLayerAlpha(0, 0, getWidth(), getHeight(), Math.round(255f * textOpacity));
+            super.onDraw(canvas);
+            canvas.restoreToCount(layer);
+        }
         int paleCount = 0;
         int violetCount = 0;
         for (Particle dot : current.particles) {
-            float phase = clamp((progress - dot.delay) / (1f - dot.delay));
-            float travel = travel(phase);
-            float x = dot.x + dot.dx * travel;
-            float y = dot.y + dot.dy * travel - 7f * density * travel * travel;
             if (dot.violet) {
-                current.violet[violetCount++] = x;
-                current.violet[violetCount++] = y;
+                current.violet[violetCount++] = dot.x;
+                current.violet[violetCount++] = dot.y;
             } else {
-                current.pale[paleCount++] = x;
-                current.pale[paleCount++] = y;
+                current.pale[paleCount++] = dot.x;
+                current.pale[paleCount++] = dot.y;
             }
         }
-        float visibility = smooth(0f, .1f, progress) * (1f - smooth(.66f, 1f, progress));
+        float visible = 1f - textOpacity;
         points.setColor(getCurrentTextColor());
-        points.setAlpha(Math.round(points.getAlpha() * visibility));
+        points.setAlpha(Math.round(points.getAlpha() * visible));
         points.setStrokeWidth(1.25f * density);
         canvas.drawPoints(current.pale, 0, paleCount, points);
         points.setColor(VIOLET);
-        points.setAlpha(Math.round(245f * visibility));
+        points.setAlpha(Math.round(245f * visible));
         points.setStrokeWidth(1.85f * density);
         canvas.drawPoints(current.violet, 0, violetCount, points);
-
-        if (progress < .38f) {
-            float wave = progress / .38f;
-            ring.setAlpha(Math.round(125f * (1f - wave) * smooth(0f, .22f, wave)));
-            canvas.drawCircle(current.originX, current.originY, (4f + 38f * wave) * density, ring);
-        }
     }
 
-    private static float travel(float phase) {
-        if (phase <= .23f) return 1f - (float) Math.pow(1f - phase / .23f, 3);
-        float recovery = (phase - .23f) / .77f;
-        float remaining = 1f - recovery;
-        return remaining * remaining * (float) Math.cos(recovery * 6.6f);
+    private static float limit(float value, float maximum) {
+        return Math.max(-maximum, Math.min(maximum, value));
     }
 
-    private static float smooth(float start, float end, float value) {
-        float fraction = clamp((value - start) / (end - start));
-        return fraction * fraction * (3f - 2f * fraction);
+    private static float smooth(float fraction) {
+        float bounded = Math.max(0f, Math.min(1f, fraction));
+        return bounded * bounded * (3f - 2f * bounded);
     }
 
-    private static float clamp(float value) {
-        return Math.max(0f, Math.min(1f, value));
-    }
-
-    private void clearBurst() {
-        if (animator != null) {
-            ValueAnimator previous = animator;
-            animator = null;
-            previous.removeAllUpdateListeners();
-            previous.removeAllListeners();
-            previous.cancel();
-        }
-        burst = null;
-        progress = 0f;
+    private void clearDust() {
+        endTouch();
+        ownsTouch = false;
+        removeCallbacks(frame);
+        framePosted = false;
+        dust = null;
         invalidate();
     }
 
     @Override public void onVisibilityAggregated(boolean visible) {
         super.onVisibilityAggregated(visible);
-        if (!visible && animator != null) clearBurst();
+        if (!visible && dust != null) clearDust();
     }
 
     @Override protected void onSizeChanged(int width, int height, int oldWidth, int oldHeight) {
         super.onSizeChanged(width, height, oldWidth, oldHeight);
-        if (animator != null) clearBurst();
+        if (dust != null) clearDust();
     }
 
     @Override protected void onTextChanged(CharSequence text, int start, int before, int after) {
         super.onTextChanged(text, start, before, after);
-        if (animator != null) clearBurst();
+        if (dust != null) clearDust();
     }
 
     @Override protected void onDetachedFromWindow() {
-        clearBurst();
+        clearDust();
         super.onDetachedFromWindow();
     }
 
     private static final class Particle {
-        final float x, y, dx, dy, delay;
+        final float homeX, homeY;
         final boolean violet;
+        float x, y, vx, vy;
 
-        Particle(float x, float y, float glyphX, float originX, int width, float density,
-                int cluster, int index) {
-            this.x = x;
-            this.y = y;
-            float fromTap = glyphX - originX;
-            float wing = fromTap == 0 ? (cluster % 2 == 0 ? -1 : 1) : Math.signum(fromTap);
-            float drift = (index * 37 % 29) / 28f;
-            dx = density * (wing * (5f + (cluster * 7 % 13)) + (drift - .5f) * 17f);
-            dy = density * ((cluster % 2 == 0 ? -6f : 6f) + (drift - .5f) * 20f);
-            delay = Math.min(.19f, Math.abs(fromTap) / Math.max(1, width) * .23f);
-            violet = (index * 13 + cluster) % 7 < 3;
+        Particle(float x, float y, boolean violet) {
+            homeX = this.x = x;
+            homeY = this.y = y;
+            this.violet = violet;
         }
     }
 
-    private static final class Burst {
-        final List<Particle> particles;
+    private static final class Dust {
+        final Particle[] particles;
         final float[] pale, violet;
-        final float originX, originY;
 
-        Burst(List<Particle> particles, float originX, float originY) {
+        Dust(Particle[] particles) {
             this.particles = particles;
-            pale = new float[particles.size() * 2];
-            violet = new float[particles.size() * 2];
-            this.originX = originX;
-            this.originY = originY;
+            pale = new float[particles.length * 2];
+            violet = new float[particles.length * 2];
         }
     }
 }

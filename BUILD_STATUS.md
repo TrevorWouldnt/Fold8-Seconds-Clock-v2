@@ -1,5 +1,30 @@
 # Fold8 Control Lab validation
 
+## v21 title interaction
+
+```sh
+python /workspace/toolchains/run-gradle.py :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleRelease
+```
+
+The Gradle 8.11.1 run completed in 78 seconds. All 95 Android tests passed with
+zero failures, errors, or skips. Lint, both source contracts, debug and unsigned
+release assembly, APK signature and packaging verification, and the real SDK
+signer fixture passed.
+
+The native Android rendering tests verify that the title changes on finger-down,
+different touch locations produce distinct frames, horizontal and vertical drag
+change the particles before release, and the shaped title reforms. They also
+check that cancel and vertical exit return touch interception to the parent, and
+that accessibility activation animates without a pointer. No physical phone
+test was performed for this release.
+
+The APKs are `app/build/outputs/apk/debug/app-debug.apk` and
+`app/build/outputs/apk/release/app-release-unsigned.apk`. Both report package
+`com.fold8.secondsclock`, version code `21`, and version name `2.1`. The debug
+APK has SHA-256 `d106aaa0fe140b5b545ee8ac12ec2d0d228b102aefd5b84cd5c8f859bc71ee12`.
+The matching update ZIP has SHA-256
+`b49f5e9847046056a63d220d567f2496ba3953054dfe77ce61e723722a4be485`.
+
 ## v20 extended verification
 
 ```sh
