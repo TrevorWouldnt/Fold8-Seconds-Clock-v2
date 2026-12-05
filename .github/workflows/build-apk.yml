@@ -30,6 +30,23 @@ jobs:
           python3 tests/check_source.py
           python3 tests/check_additions.py
           python3 tests/test_sign_helper.py
+      - name: Fetch and verify the Android test runtime
+        shell: bash
+        run: |
+          sdk_version=15-robolectric-12650502-i7
+          sdk_name=android-all-instrumented-$sdk_version.jar
+          sdk_path=org/robolectric/android-all-instrumented/$sdk_version/$sdk_name
+          sdk_jar="$RUNNER_TEMP/$sdk_name"
+          sdk_sha=33c2d7cc4186d4605269d5d411fa1818972c5b30a9f70bfbbd3d430b076af52f
+          for mirror in https://maven-central.storage-download.googleapis.com/maven2 https://repo.maven.apache.org/maven2; do
+            if curl --fail --silent --show-error --location --retry 2 --retry-delay 2 \
+              --connect-timeout 10 --max-time 120 "$mirror/$sdk_path" --output "$sdk_jar" &&
+              printf '%s  %s\n' "$sdk_sha" "$sdk_jar" | sha256sum -c -; then
+              printf 'FOLD8_ROBOLECTRIC_SDK_JAR=%s\n' "$sdk_jar" >> "$GITHUB_ENV"
+              exit 0
+            fi
+          done
+          exit 1
       - name: Test, lint, and build debug APK
         id: validation
         shell: bash

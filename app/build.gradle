@@ -2,6 +2,7 @@ plugins {
     id 'com.android.application'
 }
 configurations { robolectricSdk }
+def provisionedRobolectricSdk = providers.environmentVariable('FOLD8_ROBOLECTRIC_SDK_JAR')
 def prepareRobolectricSdk = tasks.register('prepareRobolectricSdk', Copy) {
     from configurations.robolectricSdk
     into layout.buildDirectory.dir('robolectric-sdk')
@@ -34,5 +35,9 @@ dependencies {
     testImplementation project(':xposed-api-stubs')
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.robolectric:robolectric:4.14.1'
-    robolectricSdk 'org.robolectric:android-all-instrumented:15-robolectric-12650502-i7'
+    if (provisionedRobolectricSdk.isPresent()) {
+        robolectricSdk files(provisionedRobolectricSdk.get())
+    } else {
+        robolectricSdk 'org.robolectric:android-all-instrumented:15-robolectric-12650502-i7'
+    }
 }
