@@ -14,4 +14,6 @@
     <string name="network_clock_close">Закрыть окно предпросмотра времени</string>
     <string name="network_clock_resize">Изменить размер окна предпросмотра времени</string>
     <string name="network_clock_preview_local">Местное время</string>
+    <string name="network_clock_cached">Расчётное сетевое время: %1$s</string>
+    <string name="network_clock_cached_title">Расчётное время</string>
 </resources>

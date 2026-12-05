@@ -57,4 +57,5 @@
     <string name="clock_palette_terrazzo">Terrazzo</string>
     <string name="clock_palette_qr">QR Kodu</string>
     <string name="clock_palette_mercury">Sıvı cıva</string>
+    <string name="clock_palette_use_digit">Rakam rengini kullan</string>
 </resources>

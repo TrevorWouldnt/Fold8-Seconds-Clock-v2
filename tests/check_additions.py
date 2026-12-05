@@ -60,6 +60,6 @@ items=re.findall(r'^\d+\. ',catalog,re.M)
 assert len(items)>=50,len(items)
 assert all(x in ui for x in ['shadeSeconds','doubleTapShade','gestureHaptic','showAmPm'])
 assert all(x in json for x in ['shadeSeconds','doubleTapShade','gestureHaptic','showAmPm'])
-print('PASS: v19 keeps the existing Control Center and adds protected Quick Settings and module settings entry points.')
+print('PASS: v20 keeps the existing Control Center and its protected Quick Settings and module settings entry points.')
 print('Action buttons:',hub.count('button(')-1,'new switches:',hub.count('toggle(')-1,
       'numeric controls:',hub.count('inputNumber(')-1,'readings:',diag.count('add(out,'),'catalog entries:',len(items))

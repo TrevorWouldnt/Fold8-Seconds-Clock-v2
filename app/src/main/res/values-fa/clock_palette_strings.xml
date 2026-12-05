@@ -57,4 +57,5 @@
     <string name="clock_palette_terrazzo">ترازو</string>
     <string name="clock_palette_qr">کد QR</string>
     <string name="clock_palette_mercury">جیوه مایع</string>
+    <string name="clock_palette_use_digit">استفاده از رنگ رقم</string>
 </resources>

@@ -57,4 +57,5 @@
     <string name="clock_palette_terrazzo">水磨石</string>
     <string name="clock_palette_qr">二维码</string>
     <string name="clock_palette_mercury">液态水银</string>
+    <string name="clock_palette_use_digit">使用数字颜色</string>
 </resources>

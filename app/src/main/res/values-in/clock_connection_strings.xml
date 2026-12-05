@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clock_seconds_connection_checking">Memeriksa koneksi SystemUI…</string>
+    <string name="clock_seconds_connection_inactive">SystemUI tidak merespons. Periksa cakupan modul di Vector dan mulai ulang SystemUI.</string>
+    <string name="clock_seconds_connection_no_clock">SystemUI merespons. Jam di bilah status tidak ditemukan.</string>
+    <string name="clock_seconds_connection_recheck">Periksa koneksi</string>
+</resources>

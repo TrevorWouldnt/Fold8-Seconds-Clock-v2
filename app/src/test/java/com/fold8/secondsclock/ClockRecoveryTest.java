@@ -145,6 +145,29 @@ public class ClockRecoveryTest {
         assertEquals("13:04:12", clock.getText().toString());
     }
 
+    @Test public void scheduleBoundaryIsProcessedWhileClockPaintingIsAsleep() {
+        ClockConfig config = ClockConfig.safeFallback();
+        ClockSchedule.Task task = new ClockSchedule.Task();
+        task.repeat = ClockSchedule.Repeat.ONCE;
+        task.onceAt = now.get() + 5000;
+        task.action = ClockSchedule.Action.HIDE;
+        config.tasks = ClockSchedule.encode(List.of(task));
+        SecondsHook.setConfigForTests(config);
+        TextView clock = attach(new TextView(activity));
+        SecondsHook.start(clock);
+        assertEquals("13:04:05", clock.getText().toString());
+
+        setDeviceAwake(false);
+        SecondsHook.setScreenStateForTests(true);
+        ReflectionHelpers.callStaticMethod(SecondsHook.class, "updateTasks");
+        ClockSchedule.State before = ReflectionHelpers.getStaticField(SecondsHook.class, "task");
+        assertNull(before.seconds);
+        advanceSeconds(5);
+        ClockSchedule.State during = ReflectionHelpers.getStaticField(SecondsHook.class, "task");
+        assertEquals(Boolean.FALSE, during.seconds);
+        assertEquals("13:04:05", clock.getText().toString());
+    }
+
     @Test public void watchdogRepairsASamsungMinuteTextOverwriteBeforeTheNextTick() {
         TextView clock = attach(new TextView(activity));
         SecondsHook.start(clock);

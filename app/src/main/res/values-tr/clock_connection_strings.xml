@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clock_seconds_connection_checking">SystemUI bağlantısı denetleniyor…</string>
+    <string name="clock_seconds_connection_inactive">SystemUI yanıt vermedi. Vector’da modül kapsamını kontrol edin ve SystemUI’ı yeniden başlatın.</string>
+    <string name="clock_seconds_connection_no_clock">SystemUI yanıt verdi. Durum çubuğu saati bulunamadı.</string>
+    <string name="clock_seconds_connection_recheck">Bağlantıyı kontrol et</string>
+</resources>

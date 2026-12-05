@@ -57,4 +57,5 @@
     <string name="clock_palette_terrazzo">Terrazzo</string>
     <string name="clock_palette_qr">Mã QR</string>
     <string name="clock_palette_mercury">Thủy ngân lỏng</string>
+    <string name="clock_palette_use_digit">Dùng màu chữ số</string>
 </resources>

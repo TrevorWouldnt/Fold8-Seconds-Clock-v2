@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clock_seconds_connection_checking">Sprawdzanie połączenia z SystemUI…</string>
+    <string name="clock_seconds_connection_inactive">SystemUI nie odpowiada. Sprawdź zakres modułu w Vector i uruchom ponownie SystemUI.</string>
+    <string name="clock_seconds_connection_no_clock">SystemUI odpowiedział. Nie znaleziono zegara na pasku stanu.</string>
+    <string name="clock_seconds_connection_recheck">Sprawdź połączenie</string>
+</resources>

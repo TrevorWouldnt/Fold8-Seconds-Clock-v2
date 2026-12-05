@@ -57,4 +57,5 @@
     <string name="clock_palette_terrazzo">Τερράτσο</string>
     <string name="clock_palette_qr">Κωδικός QR</string>
     <string name="clock_palette_mercury">Υγρός υδράργυρος</string>
+    <string name="clock_palette_use_digit">Χρήση χρώματος ψηφίου</string>
 </resources>

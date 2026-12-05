@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clock_seconds_connection_checking">正在检查与系统界面的连接…</string>
+    <string name="clock_seconds_connection_inactive">系统界面未响应。请在 Vector 中检查模块作用域，然后重启系统界面。</string>
+    <string name="clock_seconds_connection_no_clock">系统界面已响应，但未找到状态栏时钟。</string>
+    <string name="clock_seconds_connection_recheck">检查连接</string>
+</resources>

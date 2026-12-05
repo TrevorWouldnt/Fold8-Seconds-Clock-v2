@@ -14,4 +14,6 @@
     <string name="network_clock_close">Chiudi l’anteprima dell’ora</string>
     <string name="network_clock_resize">Ridimensiona l’anteprima dell’ora</string>
     <string name="network_clock_preview_local">Ora locale</string>
+    <string name="network_clock_cached">Ora di rete stimata: %1$s</string>
+    <string name="network_clock_cached_title">Ora stimata</string>
 </resources>

@@ -57,4 +57,5 @@
     <string name="clock_palette_terrazzo">Терраццо</string>
     <string name="clock_palette_qr">QR-код</string>
     <string name="clock_palette_mercury">Жидкая ртуть</string>
+    <string name="clock_palette_use_digit">Цвет цифры</string>
 </resources>

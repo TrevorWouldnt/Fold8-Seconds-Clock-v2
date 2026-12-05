@@ -13,6 +13,9 @@ import android.graphics.PixelFormat;
 import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
@@ -42,6 +45,8 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 
 import javax.net.ssl.HttpsURLConnection;
+
+import com.fold8.secondsclock.NetworkSampleStore.Sample;
 
 /** Network time in the settings screen and the temporary status-bar clock preview. */
 final class NetworkClock {
@@ -103,24 +108,25 @@ final class NetworkClock {
         return Math.round(context.getResources().getDisplayMetrics().density * value);
     }
 
-    /** A network sample advances with elapsed time, even when the wall clock changes. */
-    private record Sample(long epoch, long measuredAt) {
-        long now() {
-            return epoch + SystemClock.elapsedRealtime() - measuredAt;
-        }
-    }
-
     private static Sample sampleTime() {
-        if (Build.VERSION.SDK_INT >= 33) {
-            try {
-                long networkTime = SystemClock.currentNetworkTimeClock().millis();
-                return new Sample(networkTime, SystemClock.elapsedRealtime());
-            } catch (RuntimeException unavailable) {
-                // Android may not have acquired a network time fix yet.
-            }
-        }
         Sample google = sampleHttps("https://www.google.com/generate_204", 204);
         return google != null ? google : sampleHttps("https://api.github.com/", 200);
+    }
+
+    private static Sample platformEstimate(Context context) {
+        if (Build.VERSION.SDK_INT < 33) return null;
+        try {
+            ConnectivityManager connectivity = context.getSystemService(ConnectivityManager.class);
+            Network network = connectivity == null ? null : connectivity.getActiveNetwork();
+            NetworkCapabilities capabilities = network == null ? null : connectivity.getNetworkCapabilities(network);
+            if (capabilities == null || !capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)) {
+                return null;
+            }
+            long estimate = SystemClock.currentNetworkTimeClock().millis();
+            return new Sample(estimate, SystemClock.elapsedRealtime());
+        } catch (RuntimeException unavailable) {
+            return null;
+        }
     }
 
     private static Sample sampleHttps(String address, int expectedStatus) {
@@ -139,7 +145,8 @@ final class NetworkClock {
             long ended = SystemClock.elapsedRealtime();
             long date = connection.getHeaderFieldDate("Date", 0);
             if (date == 0 || connection.getHeaderFieldInt("Age", 0) > 1) return null;
-            return new Sample(date, started + (ended - started) / 2);
+            Sample sample = new Sample(date, started + (ended - started) / 2);
+            return sample.usableAt(ended) ? sample : null;
         } catch (Exception unavailable) {
             return null;
         } finally {
@@ -149,14 +156,20 @@ final class NetworkClock {
 
     private static final class TimeFeed {
         private final Handler handler = new Handler(Looper.getMainLooper());
+        private final Context context;
+        private final boolean remote;
         private final Runnable display;
         private final Runnable tick = this::tick;
         private Sample sample;
         private long nextRefresh;
         private boolean active;
         private boolean fetching;
+        private boolean estimated;
 
-        TimeFeed(Runnable display) {
+        TimeFeed(Context context, boolean remote, Runnable display) {
+            Context app = context.getApplicationContext();
+            this.context = app == null ? context : app;
+            this.remote = remote;
             this.display = display;
         }
 
@@ -174,24 +187,47 @@ final class NetworkClock {
         void refresh() {
             if (!active || fetching) return;
             fetching = true;
+            estimated = true;
             nextRefresh = SystemClock.elapsedRealtime() + REFRESH_INTERVAL;
             display.run();
             NETWORK.execute(() -> {
-                Sample result = sampleTime();
+                Sample stored = NetworkSampleStore.read(context, remote);
+                if (stored != null) handler.post(() -> showStoredEstimate(stored));
+                Sample measured = sampleTime();
+                if (measured != null) NetworkSampleStore.save(context, remote, measured);
+                Sample platform = measured == null && stored == null ? platformEstimate(context) : null;
                 handler.post(() -> {
-                    sample = result;
+                    if (measured != null) {
+                        sample = measured;
+                        estimated = false;
+                    } else if (currentSample() == null) {
+                        sample = platform;
+                    }
                     fetching = false;
                     if (active) tick();
                 });
             });
         }
 
+        private void showStoredEstimate(Sample stored) {
+            Sample current = currentSample();
+            if (current != null && current.elapsed() >= stored.elapsed()) return;
+            sample = stored;
+            estimated = true;
+            if (active) tick();
+        }
+
+        private Sample currentSample() {
+            return sample != null && sample.usableAt(SystemClock.elapsedRealtime()) ? sample : null;
+        }
+
         private void tick() {
             if (!active) return;
-            if (SystemClock.elapsedRealtime() >= nextRefresh) refresh();
+            if (!fetching && SystemClock.elapsedRealtime() >= nextRefresh) refresh();
             else display.run();
             if (!active) return;
-            long now = sample == null ? System.currentTimeMillis() : sample.now();
+            Sample current = currentSample();
+            long now = current == null ? System.currentTimeMillis() : current.now();
             handler.removeCallbacks(tick);
             handler.postDelayed(tick, ClockText.delayUntilNextSecond(now));
         }
@@ -200,7 +236,7 @@ final class NetworkClock {
     private static final class Comparison extends LinearLayout {
         private final ClockText formatter = new ClockText();
         private final ClockConfig config = ClockConfig.safeFallback();
-        private final TimeFeed feed = new TimeFeed(this::render);
+        private final TimeFeed feed;
         private final TextView localTime;
         private final TextView networkTime;
         private final TextView dashboardTime;
@@ -216,6 +252,7 @@ final class NetworkClock {
             super(activity);
             this.activity = activity;
             this.dashboardTime = dashboardTime;
+            feed = new TimeFeed(activity, false, this::render);
             setOrientation(VERTICAL);
             config.showAmPm = true;
 
@@ -331,14 +368,16 @@ final class NetworkClock {
             localTime.setText(context.getString(R.string.network_clock_local,
                     formatter.format(context, now, config, true)));
             refresh.setEnabled(!feed.fetching);
-            if (feed.sample == null) {
+            Sample sample = feed.currentSample();
+            if (sample == null) {
                 setNetworkText(context.getText(feed.fetching
                         ? R.string.network_clock_checking : R.string.network_clock_unavailable));
                 drift.setVisibility(GONE);
                 return;
             }
-            long network = feed.sample.now();
-            setNetworkText(context.getString(R.string.network_clock_network,
+            long network = sample.now();
+            int label = feed.estimated ? R.string.network_clock_cached : R.string.network_clock_network;
+            setNetworkText(context.getString(label,
                     formatter.format(context, network, config, true)));
             long difference = Math.round((now - network) / 1000.0);
             drift.setText(context.getString(R.string.network_clock_difference, difference));
@@ -367,7 +406,7 @@ final class NetworkClock {
         private final TextView resize;
         private final GradientDrawable backdrop;
         private final ClockText formatter = new ClockText();
-        private final TimeFeed feed = new TimeFeed(this::render);
+        private final TimeFeed feed;
         private final WindowManager.LayoutParams params;
         private final SharedPreferences preferences;
         private final GestureDetector taps;
@@ -379,6 +418,7 @@ final class NetworkClock {
             this.anchor = anchor;
             this.config = config;
             context = anchor.getContext();
+            feed = new TimeFeed(context, true, this::render);
             manager = context.getSystemService(WindowManager.class);
             if (manager == null) throw new IllegalStateException("Window manager unavailable");
             labels = ownResources(context);
@@ -560,11 +600,14 @@ final class NetworkClock {
 
         private void render() {
             try {
-                long now = feed.sample == null ? System.currentTimeMillis() : feed.sample.now();
+                Sample sample = feed.currentSample();
+                long now = sample == null ? System.currentTimeMillis() : sample.now();
                 String time = formatter.format(context, now, config, true);
                 CharSequence styled = ClockPalette.apply(clock, time, config.palette);
                 if (!ClockPalette.matches(clock.getText(), styled)) clock.setText(styled);
-                String title = feed.sample != null ? label(R.string.network_clock_title, "Network time")
+                String title = sample != null ? feed.estimated
+                        ? label(R.string.network_clock_cached_title, "Estimated time")
+                        : label(R.string.network_clock_title, "Network time")
                         : feed.fetching ? label(R.string.network_clock_checking, "Checking network time…")
                         : label(R.string.network_clock_preview_local, "Local time");
                 if (!TextUtils.equals(caption.getText(), title)) caption.setText(title);

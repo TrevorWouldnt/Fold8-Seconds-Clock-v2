@@ -57,4 +57,5 @@
     <string name="clock_palette_terrazzo">تيرازو</string>
     <string name="clock_palette_qr">رمز الاستجابة السريعة</string>
     <string name="clock_palette_mercury">الزئبق السائل</string>
+    <string name="clock_palette_use_digit">استخدام لون الرقم</string>
 </resources>

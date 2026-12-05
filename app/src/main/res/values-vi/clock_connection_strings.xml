@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clock_seconds_connection_checking">Đang kiểm tra kết nối với SystemUI…</string>
+    <string name="clock_seconds_connection_inactive">SystemUI không phản hồi. Kiểm tra phạm vi mô-đun trong Vector rồi khởi động lại SystemUI.</string>
+    <string name="clock_seconds_connection_no_clock">SystemUI đã phản hồi, nhưng không tìm thấy đồng hồ trên thanh trạng thái.</string>
+    <string name="clock_seconds_connection_recheck">Kiểm tra kết nối</string>
+</resources>

@@ -1,4 +1,10 @@
-# Fold8 Control Lab v1.9
+# Fold8 Control Lab v2.0
+
+Version 20 adds a fresh SystemUI connection check and preserves the manual
+clock rule if automatic detection cannot find a replacement. Scheduled palette
+changes keep their order across time-zone changes and remember which one-time
+occurrences have run. Gradient endpoints can independently follow SystemUI
+text color or inherit a digit color.
 
 The new **Clock Seconds** dashboard is the launcher and Vector settings entry.
 It includes a live clock, tap animation on the title, and a **Control Lab**
@@ -15,11 +21,11 @@ shortcut to the original Clock Studio, Control Center, backups, and tools.
 - The dashboard also offers weekday and day-period suffixes, clock detection
   and resource-name entry, device-time comparison, and release checks.
 
-Version 19 retains package `com.fold8.secondsclock`. For an in-place update
-over a phone-key-signed v18, download the v19 build ZIP and use the signing
+Version 20 retains package `com.fold8.secondsclock`. For an in-place update
+over a phone-key-signed v18 or v19, download the v20 build ZIP and use the signing
 helper from that ZIP with the same original phone key. With the ZIP in
 `Downloads/archives`, extract `prepare-update-from-archives.sh` and run
-`bash prepare-update-from-archives.sh 19` in Termux. The script writes the
+`bash prepare-update-from-archives.sh 20` in Termux. The script writes the
 verified update to `Downloads/apps` for manual installation. See
 [BUILD_STATUS.md](BUILD_STATUS.md) for validation and
 [third-party notices](app/src/main/assets/THIRD_PARTY_NOTICES.md) for source attribution.

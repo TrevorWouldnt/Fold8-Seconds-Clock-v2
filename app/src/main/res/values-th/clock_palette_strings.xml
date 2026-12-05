@@ -57,4 +57,5 @@
     <string name="clock_palette_terrazzo">เทอร์ราซโซ</string>
     <string name="clock_palette_qr">โค้ด QR</string>
     <string name="clock_palette_mercury">ปรอทเหลว</string>
+    <string name="clock_palette_use_digit">ใช้สีตัวเลข</string>
 </resources>

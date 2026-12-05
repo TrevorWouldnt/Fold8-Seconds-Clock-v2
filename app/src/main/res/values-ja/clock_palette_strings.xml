@@ -57,4 +57,5 @@
     <string name="clock_palette_terrazzo">テラゾー</string>
     <string name="clock_palette_qr">QRコード</string>
     <string name="clock_palette_mercury">液体水銀</string>
+    <string name="clock_palette_use_digit">数字の色を使う</string>
 </resources>

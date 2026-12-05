@@ -14,4 +14,6 @@
     <string name="network_clock_close">Cerrar vista previa de la hora</string>
     <string name="network_clock_resize">Cambiar el tamaño de la vista previa de la hora</string>
     <string name="network_clock_preview_local">Hora local</string>
+    <string name="network_clock_cached">Hora de red estimada: %1$s</string>
+    <string name="network_clock_cached_title">Hora estimada</string>
 </resources>

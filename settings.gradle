@@ -7,7 +7,19 @@ pluginManagement {
 }
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
-    repositories { google(); mavenCentral() }
+    repositories {
+        google()
+        if (providers.environmentVariable('FOLD8_CI_MAVEN_MIRROR').orNull == 'true') {
+            // Route the large Robolectric native runtime through Google's Maven Central mirror in CI.
+            maven {
+                url = uri('https://maven-central.storage-download.googleapis.com/maven2')
+                content {
+                    includeModule('org.robolectric', 'nativeruntime-dist-compat')
+                }
+            }
+        }
+        mavenCentral()
+    }
 }
 rootProject.name = 'Fold8-Control-Lab'
 include ':app', ':xposed-api-stubs'

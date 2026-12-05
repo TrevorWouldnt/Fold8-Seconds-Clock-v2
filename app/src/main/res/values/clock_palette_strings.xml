@@ -57,4 +57,5 @@
     <string name="clock_palette_terrazzo">Terrazzo</string>
     <string name="clock_palette_qr">QR pattern</string>
     <string name="clock_palette_mercury">Liquid Mercury</string>
+    <string name="clock_palette_use_digit">Use digit color</string>
 </resources>

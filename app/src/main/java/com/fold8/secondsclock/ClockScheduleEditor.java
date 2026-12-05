@@ -155,20 +155,25 @@ final class ClockScheduleEditor {
         Button time = button(R.string.lab_task_time);
         timeBlock.addView(time);
         ZonedDateTime proposed = ZonedDateTime.now(zone).plusHours(1).withSecond(0).withNano(0);
-        if (draft.onceAt == 0 && newTask) {
+        if (newTask) {
             draft.hour = proposed.getHour();
             draft.minute = proposed.getMinute();
         }
-        if (draft.onceAt == 0) {
-            draft.onceAt = resolved(proposed.toLocalDate(), LocalTime.of(draft.hour, draft.minute));
-        }
+        boolean[] onceInitialized = {draft.repeat == ClockSchedule.Repeat.ONCE && draft.onceAt > 0};
         Runnable displayTime = () -> {
-            date.setText(activity.getString(R.string.lab_task_date) + " · " + formattedDate(draft.onceAt));
+            if (draft.repeat == ClockSchedule.Repeat.ONCE) {
+                date.setText(activity.getString(R.string.lab_task_date) + " · " + formattedDate(draft.onceAt));
+            }
             time.setText(activity.getString(R.string.lab_task_time) + " · " + formattedTime(draft));
         };
         IntConsumer updateRepeat = position -> {
             draft.repeat = ClockSchedule.Repeat.values()[position];
-            dateBlock.setVisibility(draft.repeat == ClockSchedule.Repeat.ONCE ? View.VISIBLE : View.GONE);
+            boolean runsOnce = draft.repeat == ClockSchedule.Repeat.ONCE;
+            if (runsOnce && !onceInitialized[0]) {
+                draft.onceAt = nextOneTime(ZonedDateTime.now(zone), draft.hour, draft.minute);
+                onceInitialized[0] = true;
+            }
+            dateBlock.setVisibility(runsOnce ? View.VISIBLE : View.GONE);
             weekBlock.setVisibility(draft.repeat == ClockSchedule.Repeat.WEEKLY ? View.VISIBLE : View.GONE);
             timeBlock.setVisibility(draft.repeat != ClockSchedule.Repeat.HOURLY ? View.VISIBLE : View.GONE);
             displayTime.run();
@@ -190,8 +195,10 @@ final class ClockScheduleEditor {
             new TimePickerDialog(activity, (picker, hour, minute) -> {
                 draft.hour = hour;
                 draft.minute = minute;
-                LocalDate existing = Instant.ofEpochMilli(draft.onceAt).atZone(zone).toLocalDate();
-                draft.onceAt = resolved(existing, LocalTime.of(hour, minute));
+                if (draft.repeat == ClockSchedule.Repeat.ONCE) {
+                    LocalDate existing = Instant.ofEpochMilli(draft.onceAt).atZone(zone).toLocalDate();
+                    draft.onceAt = resolved(existing, LocalTime.of(hour, minute));
+                }
                 displayTime.run();
             }, current.getHour(), current.getMinute(), DateFormat.is24HourFormat(activity)).show();
         });
@@ -236,7 +243,10 @@ final class ClockScheduleEditor {
                 message(R.string.lab_task_palette_required);
                 return;
             }
-            if (draft.hasFinished(System.currentTimeMillis())) {
+            long now = System.currentTimeMillis();
+            boolean runsOnce = draft.repeat == ClockSchedule.Repeat.ONCE;
+            if (runsOnce && (draft.hasFinished(now)
+                    || (draft.action == ClockSchedule.Action.PALETTE_CHANGE && draft.onceAt <= now))) {
                 message(R.string.lab_task_future_required);
                 return;
             }
@@ -247,13 +257,14 @@ final class ClockScheduleEditor {
                 ClockSchedule.Task previous = latest.get(position);
                 if (!previous.palettes.equals(draft.palettes) || previous.repeat != draft.repeat
                         || previous.hour != draft.hour || previous.minute != draft.minute
-                        || previous.day != draft.day || previous.action != draft.action) {
-                    draft.rotationStart = System.currentTimeMillis();
+                        || previous.day != draft.day || previous.action != draft.action
+                        || (runsOnce && previous.onceAt != draft.onceAt)) {
+                    draft.rotationStart = now;
                 }
-                if (previous.hasFinished(System.currentTimeMillis())) draft.enabled = true;
+                if (previous.hasFinished(now)) draft.enabled = true;
                 latest.set(position, draft);
             } else if (latest.size() < ClockSchedule.MAX_TASKS) {
-                draft.rotationStart = System.currentTimeMillis();
+                draft.rotationStart = now;
                 latest.add(draft);
             } else {
                 Toast.makeText(activity, activity.getString(R.string.lab_task_limit, ClockSchedule.MAX_TASKS),
@@ -341,6 +352,15 @@ final class ClockScheduleEditor {
 
     private long resolved(LocalDate date, LocalTime time) {
         return date.atTime(time).atZone(zone).toInstant().toEpochMilli();
+    }
+
+    static long nextOneTime(ZonedDateTime now, int hour, int minute) {
+        LocalTime time = LocalTime.of(hour, minute);
+        LocalDate date = now.toLocalDate();
+        ZoneId zone = now.getZone();
+        ZonedDateTime target = date.atTime(time).atZone(zone);
+        if (!target.isAfter(now)) target = date.plusDays(1).atTime(time).atZone(zone);
+        return target.toInstant().toEpochMilli();
     }
 
     private Locale locale() {

@@ -57,4 +57,5 @@
     <string name="clock_palette_terrazzo">Terrazzo</string>
     <string name="clock_palette_qr">QR-Code</string>
     <string name="clock_palette_mercury">Flüssigquecksilber</string>
+    <string name="clock_palette_use_digit">Ziffernfarbe verwenden</string>
 </resources>

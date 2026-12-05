@@ -37,7 +37,8 @@ public final class ClockConfig {
     String tasks = "";
     String clockName = "";
     String detectedName = "";
-    long detectionRequest;
+    long detectionRequest, detectionRequestedAt;
+    boolean detectionAutomatic;
     long autoTimeRequest, autoTimeRequestedAt;
     long themeRequest, themeRequestedAt;
     boolean themeDark;
@@ -132,6 +133,8 @@ public final class ClockConfig {
         result.clockName = extras.clockName;
         result.detectedName = extras.detected;
         result.detectionRequest = extras.detectionRequest;
+        result.detectionRequestedAt = extras.detectionRequestedAt;
+        result.detectionAutomatic = extras.detectionAutomatic;
         result.autoTimeRequest = extras.autoTimeRequest;
         result.autoTimeRequestedAt = extras.autoTimeRequestedAt;
         result.themeRequest = extras.themeRequest;
@@ -272,6 +275,8 @@ public final class ClockConfig {
         result.clockName = clockName;
         result.detectedName = detectedName;
         result.detectionRequest = detectionRequest;
+        result.detectionRequestedAt = detectionRequestedAt;
+        result.detectionAutomatic = detectionAutomatic;
         result.autoTimeRequest = autoTimeRequest;
         result.autoTimeRequestedAt = autoTimeRequestedAt;
         result.themeRequest = themeRequest;
@@ -318,6 +323,8 @@ public final class ClockConfig {
             result.clockName = optionalString(cursor, "clockName");
             result.detectedName = optionalString(cursor, "detectedName");
             result.detectionRequest = optionalLong(cursor, "detectionRequest");
+            result.detectionRequestedAt = optionalLong(cursor, "detectionRequestedAt");
+            result.detectionAutomatic = optionalBoolean(cursor, "detectionAutomatic", false);
             result.autoTimeRequest = optionalLong(cursor, "autoTimeRequest");
             result.autoTimeRequestedAt = optionalLong(cursor, "autoTimeRequestedAt");
             result.themeRequest = optionalLong(cursor, "themeRequest");

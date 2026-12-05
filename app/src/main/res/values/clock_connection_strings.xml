@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clock_seconds_connection_checking">Checking SystemUI connection…</string>
+    <string name="clock_seconds_connection_inactive">SystemUI did not respond. Check the module scope in Vector and restart SystemUI.</string>
+    <string name="clock_seconds_connection_no_clock">SystemUI responded. No status-bar clock was found.</string>
+    <string name="clock_seconds_connection_recheck">Check connection</string>
+</resources>

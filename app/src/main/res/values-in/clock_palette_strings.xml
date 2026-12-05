@@ -57,4 +57,5 @@
     <string name="clock_palette_terrazzo">Teraso</string>
     <string name="clock_palette_qr">Kode QR</string>
     <string name="clock_palette_mercury">Air Raksa Cair</string>
+    <string name="clock_palette_use_digit">Pakai warna digit</string>
 </resources>

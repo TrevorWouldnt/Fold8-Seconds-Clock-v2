@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clock_seconds_connection_checking">กำลังตรวจสอบการเชื่อมต่อกับ SystemUI…</string>
+    <string name="clock_seconds_connection_inactive">SystemUI ไม่ตอบสนอง ตรวจสอบขอบเขตโมดูลใน Vector แล้วเริ่ม SystemUI ใหม่</string>
+    <string name="clock_seconds_connection_no_clock">SystemUI ตอบสนอง แต่ไม่พบนาฬิกาบนแถบสถานะ</string>
+    <string name="clock_seconds_connection_recheck">ตรวจสอบการเชื่อมต่อ</string>
+</resources>

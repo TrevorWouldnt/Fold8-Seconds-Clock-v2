@@ -1,5 +1,32 @@
 # Fold8 Control Lab validation
 
+## v20 extended verification
+
+```sh
+python /workspace/toolchains/run-gradle.py :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleRelease
+```
+
+The Gradle 8.11.1 run completed in 73 seconds. All 94 Android tests passed
+with zero failures, errors, or skips. Lint, debug and unsigned release APK
+assembly, both source contracts, and all 27 signer and archive-preparation
+regression tests passed. Both APKs report `com.fold8.secondsclock` version
+code `20`, version name `2.0`. The generated files are
+`app/build/outputs/apk/debug/app-debug.apk` and
+`app/build/outputs/apk/release/app-release-unsigned.apk`.
+
+The v20 update ZIP has SHA-256
+`19fea6ec6bbfbb4f27d7c606ecf3efd7a0aec5afa49773032bbbaec225efdb6c`.
+The debug APK has SHA-256
+`50c36b04e8b33f2db19acd67c6b0d5ccbe4a8c07cc8253658232db247cab7ada`.
+The archive's five files, APK checksums, debug v2 signature, legacy Xposed
+entry, absence of bundled stubs, and helper signature pin passed verification.
+The real SDK signer tests rejected a wrong key and produced a valid update
+with a disposable matching test key.
+
+Robolectric native graphics captured the dashboard at cover and unfolded
+sizes and verified the title's tap animation returns to its resting pixels.
+No physical Fold8 or Vector instance was connected for this release.
+
 ## v19 Clock Seconds build
 
 The starting APK supplied for this update reports package `com.fold8.secondsclock`,

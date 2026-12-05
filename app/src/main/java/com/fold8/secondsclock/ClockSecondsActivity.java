@@ -24,6 +24,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.text.InputFilter;
 import android.text.InputType;
 import android.util.TypedValue;
@@ -47,7 +48,6 @@ public final class ClockSecondsActivity extends Activity {
     private static final int FOREGROUND = 0xFFF7F2FF;
     private static final int MUTED = 0xFFC3B4D5;
     private static final int LAVENDER = 0xFFDCC6FF;
-    private static final long DETECT_TIMEOUT_MS = 5000;
     private static final long SCHEDULE_RECHECK_MS = 60_000;
     private static final String AUTO_UPDATE = "auto_update";
 
@@ -55,11 +55,7 @@ public final class ClockSecondsActivity extends Activity {
     private final Runnable refresh = this::refreshControls;
     private final Runnable previewTick = this::refreshDashboardClock;
     private final ClockText formatter = new ClockText();
-    private final Runnable detectionTimeout = () -> {
-        detecting = false;
-        if (ClockExtras.detectedName(this).isEmpty()) toast(R.string.clock_seconds_detection_failed);
-        refreshControls();
-    };
+    private final Runnable detectionTimeout = this::refreshControls;
     private final ContentObserver observer = new ContentObserver(handler) {
         @Override public void onChange(boolean selfChange) { refreshControls(); }
     };
@@ -77,10 +73,11 @@ public final class ClockSecondsActivity extends Activity {
     private Switch showSeconds, shadeSeconds, shadeFollows, shadeColor, keepColor, showPreview;
     private Switch showLauncher;
     private TextView taskOverride, resourceStatus, detectionStatus, gestureConflict;
-    private Button gesture, suffix, detect, checkUpdates;
+    private Button gesture, suffix, detect, recheckConnection, checkUpdates;
     private LabUiPrefs style;
     private boolean updatingControls;
-    private boolean detecting;
+    private long detectionRequest, detectionDeadline;
+    private boolean automaticDetection;
     private boolean listening;
     private boolean checkingUpdates;
     private boolean firstResume = true;
@@ -96,7 +93,7 @@ public final class ClockSecondsActivity extends Activity {
         listening = true;
         getContentResolver().registerContentObserver(ClockConfig.CONTENT_URI, false, observer);
         observeTimeChanges(this, timeChanges);
-        refreshControls();
+        resumeConnectionCheck();
     }
 
     @Override protected void onPostResume() {
@@ -112,7 +109,6 @@ public final class ClockSecondsActivity extends Activity {
         handler.removeCallbacks(refresh);
         handler.removeCallbacks(detectionTimeout);
         handler.removeCallbacks(previewTick);
-        detecting = false;
         super.onStop();
     }
 
@@ -222,7 +218,8 @@ public final class ClockSecondsActivity extends Activity {
         LinearLayout connection = section(R.string.clock_seconds_connection);
         detectionStatus = text(0, 14, MUTED);
         connection.addView(detectionStatus);
-        detect = button(connection, R.string.clock_seconds_detect, this::requestDetection);
+        recheckConnection = button(connection, R.string.clock_seconds_connection_recheck,
+                () -> requestDetection(false));
 
         LinearLayout actions = new LinearLayout(this);
         actions.setOrientation(LinearLayout.HORIZONTAL);
@@ -269,6 +266,7 @@ public final class ClockSecondsActivity extends Activity {
         LinearLayout recognition = section(R.string.clock_seconds_resource);
         resourceStatus = text(0, 14, MUTED);
         recognition.addView(resourceStatus);
+        detect = button(recognition, R.string.clock_seconds_detect, () -> requestDetection(true));
         button(recognition, R.string.clock_seconds_manual, this::editClockName);
     }
 
@@ -332,22 +330,10 @@ public final class ClockSecondsActivity extends Activity {
                     getString(R.string.clock_seconds_suffix), suffixChoices()[extras.suffix]));
             showLauncher.setChecked(launcherEnabled());
 
-            String detected = ClockExtras.detectedName(this);
-            if (!detected.isEmpty() && detecting) {
-                detecting = false;
-                handler.removeCallbacks(detectionTimeout);
-            }
-            detect.setEnabled(!detecting);
             resourceStatus.setText(getString(R.string.clock_seconds_resource_current,
                     extras.clockName.isEmpty() ? getString(R.string.clock_seconds_resource_builtin)
                             : extras.clockName));
-            if (detecting) {
-                detectionStatus.setText(R.string.clock_seconds_detecting);
-            } else if (detected.isEmpty()) {
-                detectionStatus.setText(R.string.clock_seconds_no_detection);
-            } else {
-                detectionStatus.setText(getString(R.string.clock_seconds_detected, detected));
-            }
+            refreshConnection();
         } finally {
             updatingControls = false;
         }
@@ -389,15 +375,49 @@ public final class ClockSecondsActivity extends Activity {
                 .show();
     }
 
-    private void requestDetection() {
-        detecting = true;
-        if (!ClockExtras.requestDetection(this)) {
-            detecting = false;
-            saved(false);
-            return;
+    private void resumeConnectionCheck() {
+        ClockExtras extras = ClockExtras.loadLocal(this);
+        long age = System.currentTimeMillis() - extras.detectionRequestedAt;
+        if (extras.detectionAutomatic && extras.detectionRequest != 0 && extras.detectionRequestedAt != 0
+                && age >= 0 && age < ClockExtras.DETECTION_TTL) {
+            watchDetection(extras.detectionRequest, true, ClockExtras.DETECTION_TTL - age);
+        } else {
+            requestDetection(false);
         }
+    }
+
+    private void requestDetection(boolean automatic) {
+        long request = ClockExtras.requestDetection(this, automatic);
+        watchDetection(request, automatic, ClockExtras.DETECTION_TTL);
+        if (request == 0 && automatic) toast(R.string.clock_seconds_save_failed);
+    }
+
+    private void watchDetection(long request, boolean automatic, long wait) {
+        detectionRequest = request;
+        automaticDetection = automatic;
+        detectionDeadline = SystemClock.uptimeMillis() + wait;
+        handler.removeCallbacks(detectionTimeout);
+        if (request != 0) handler.postAtTime(detectionTimeout, detectionDeadline);
         refreshControls();
-        if (detecting) handler.postDelayed(detectionTimeout, DETECT_TIMEOUT_MS);
+    }
+
+    private void refreshConnection() {
+        String result = ClockExtras.detectionResult(this, detectionRequest);
+        boolean waiting = result == null && detectionRequest != 0
+                && SystemClock.uptimeMillis() < detectionDeadline;
+        if (!waiting) handler.removeCallbacks(detectionTimeout);
+        detect.setEnabled(!waiting);
+        recheckConnection.setEnabled(!waiting);
+        if (waiting) {
+            detectionStatus.setText(automaticDetection ? R.string.clock_seconds_detecting
+                    : R.string.clock_seconds_connection_checking);
+        } else if (result == null) {
+            detectionStatus.setText(R.string.clock_seconds_connection_inactive);
+        } else if (result.isEmpty()) {
+            detectionStatus.setText(R.string.clock_seconds_connection_no_clock);
+        } else {
+            detectionStatus.setText(getString(R.string.clock_seconds_detected, result));
+        }
     }
 
     private void editClockName() {
@@ -425,8 +445,12 @@ public final class ClockSecondsActivity extends Activity {
                     }
                     ClockExtras current = ClockExtras.loadLocal(this);
                     boolean success = ClockExtras.saveControls(this, current.gesture, current.preview, value);
-                    if (success) dialog.dismiss();
-                    saved(success);
+                    if (success) {
+                        dialog.dismiss();
+                        requestDetection(false);
+                    } else {
+                        saved(false);
+                    }
                 }));
         dialog.show();
     }

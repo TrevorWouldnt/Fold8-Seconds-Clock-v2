@@ -3,6 +3,7 @@ package com.fold8.secondsclock;
 import static org.junit.Assert.*;
 
 import android.content.Intent;
+import android.os.Looper;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
@@ -20,6 +21,8 @@ import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.LooperMode;
 import org.robolectric.util.ReflectionHelpers;
+
+import java.util.concurrent.TimeUnit;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 35)
@@ -102,6 +105,36 @@ public class ControlLabUiTest {
             studio.performClick();
             Intent launched = Shadows.shadowOf(activity).getNextStartedActivity();
             assertEquals(ControlLabActivity.class.getName(), launched.getComponent().getClassName());
+        } finally { controller.pause().stop().destroy(); }
+    }
+
+    @Test public void dashboardDistinguishesNoReplyNoClockAndALiveClock() {
+        RuntimeEnvironment.getApplication().getSharedPreferences("clock_seconds_ui", 0)
+                .edit().putBoolean("auto_update", false).commit();
+        ActivityController<ClockSecondsActivity> controller =
+                Robolectric.buildActivity(ClockSecondsActivity.class).create().start().resume();
+        try {
+            ClockSecondsActivity activity = controller.get();
+            TextView status = ReflectionHelpers.getField(activity, "detectionStatus");
+            Button recheck = ReflectionHelpers.getField(activity, "recheckConnection");
+            assertEquals(activity.getString(R.string.clock_seconds_connection_checking), status.getText());
+            Shadows.shadowOf(Looper.getMainLooper()).idleFor(5, TimeUnit.SECONDS);
+            assertEquals(activity.getString(R.string.clock_seconds_connection_inactive), status.getText());
+
+            recheck.performClick();
+            long first = ClockExtras.loadLocal(activity).detectionRequest;
+            assertTrue(ClockExtras.reportDetected(activity, "", first));
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            assertEquals(activity.getString(R.string.clock_seconds_connection_no_clock), status.getText());
+
+            recheck.performClick();
+            long second = ClockExtras.loadLocal(activity).detectionRequest;
+            assertTrue(ClockExtras.reportDetected(activity, "clock", second));
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            assertEquals(activity.getString(R.string.clock_seconds_detected, "clock"), status.getText());
+
+            controller.pause().stop().restart().start().resume();
+            assertEquals(activity.getString(R.string.clock_seconds_connection_checking), status.getText());
         } finally { controller.pause().stop().destroy(); }
     }
 

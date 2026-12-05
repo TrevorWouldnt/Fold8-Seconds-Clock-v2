@@ -57,4 +57,5 @@
     <string name="clock_palette_terrazzo">Terrazzo</string>
     <string name="clock_palette_qr">Codice QR</string>
     <string name="clock_palette_mercury">Mercurio liquido</string>
+    <string name="clock_palette_use_digit">Usa il colore della cifra</string>
 </resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clock_seconds_connection_checking">Проверка связи с SystemUI…</string>
+    <string name="clock_seconds_connection_inactive">SystemUI не ответил. Проверьте область действия модуля в Vector и перезапустите SystemUI.</string>
+    <string name="clock_seconds_connection_no_clock">SystemUI ответил. Часы в строке состояния не найдены.</string>
+    <string name="clock_seconds_connection_recheck">Проверить связь</string>
+</resources>

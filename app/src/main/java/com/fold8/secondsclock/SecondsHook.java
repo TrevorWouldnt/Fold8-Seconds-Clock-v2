@@ -11,6 +11,7 @@ import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.view.MotionEvent;
 import android.os.Handler;
+import android.os.Bundle;
 import android.os.Looper;
 import android.content.Intent;
 import android.content.IntentFilter;
@@ -84,6 +85,7 @@ public final class SecondsHook implements IXposedHookLoadPackage {
     private static LongSupplier wallTime = System::currentTimeMillis;
     private static final Runnable TICK = () -> { queued = false; tick(); };
     private static final Runnable CONFIG_RETRY = SecondsHook::requestConfig;
+    private static final Runnable CONNECTION_PROBE = SecondsHook::probeConnection;
     private static final Runnable TASK_UPDATE = SecondsHook::updateTasks;
     private static final Runnable WATCHDOG = new Runnable() {
         @Override public void run() {
@@ -104,7 +106,7 @@ public final class SecondsHook implements IXposedHookLoadPackage {
     private static ClockConfig config = ClockConfig.safeFallback();
     private static ClockSchedule.State task;
     private static String lastTaskRequest;
-    private static String detectionInFlight;
+    private static long connectionProbe, connectionDeadline;
     private static long lastAutoTimeRequest, lastThemeRequest;
     private static boolean reportedConfigError;
     private static boolean loggedFirstPaint;
@@ -152,8 +154,24 @@ public final class SecondsHook implements IXposedHookLoadPackage {
 
     @Override public void handleLoadPackage(XC_LoadPackage.LoadPackageParam lp) {
         if (!SYSUI.equals(lp.packageName)) return;
-        XposedBridge.log(TAG + "v19 package callback: " + lp.processName);
+        XposedBridge.log(TAG + "v20 package callback: " + lp.processName);
         if (lp.processName != null && !SYSUI.equals(lp.processName)) return;
+        try {
+            Class<?> application = XposedHelpers.findClass("com.android.systemui.SystemUIApplication", lp.classLoader);
+            XposedBridge.hookAllMethods(application, "onCreate", new XC_MethodHook() {
+                @Override protected void afterHookedMethod(MethodHookParam param) {
+                    if (!(param.thisObject instanceof Context context)) return;
+                    try {
+                        MainThread.post(null, () -> {
+                            try { initialize(context); }
+                            catch (Throwable error) { reportRecovery("SystemUI startup retry: " + error); }
+                        });
+                    } catch (Throwable error) { reportDispatchFailure(error); }
+                }
+            });
+        } catch (Throwable ignored) {
+            // Clock and root callbacks also initialize the module after attachment.
+        }
         for (String name : new String[]{BASE_CLASS, VIEW_CLASS,
                 "com.android.systemui.statusbar.policy.QSClockHeaderView",
                 "com.android.systemui.statusbar.policy.QSClockPanelView"}) {
@@ -171,13 +189,20 @@ public final class SecondsHook implements IXposedHookLoadPackage {
                         });
                     }
                 };
-                try { XposedBridge.hookAllConstructors(type, hook); }
+                int installed = 0;
+                try {
+                    installed += XposedBridge.hookAllConstructors(type, hook).stream()
+                            .filter(java.util.Objects::nonNull).count();
+                }
                 catch (Throwable error) { XposedBridge.log(TAG + name + " constructors unavailable: " + error); }
                 for (String method : new String[]{"onAttachedToWindow", "notifyTimeChanged"}) {
-                    try { XposedBridge.hookAllMethods(type, method, hook); }
+                    try {
+                        installed += XposedBridge.hookAllMethods(type, method, hook).stream()
+                                .filter(java.util.Objects::nonNull).count();
+                    }
                     catch (Throwable error) { XposedBridge.log(TAG + name + "." + method + " unavailable: " + error); }
                 }
-                XposedBridge.log(TAG + "registered optional clock hooks: " + name);
+                XposedBridge.log(TAG + "installed " + installed + " clock callbacks: " + name);
             } catch (Throwable error) { XposedBridge.log(TAG + "optional clock unavailable: " + name); }
         }
         // Independent acquisition path verified in the supplied Samsung signatures.
@@ -260,7 +285,6 @@ public final class SecondsHook implements IXposedHookLoadPackage {
             bindRoot(clock.getRootView());
             VISIBILITY.put(clock, visible(clock));
             if (!testing) initialize(clock.getContext());
-            if (!testing && !shade && visible(clock)) reportClock(clock);
             if (!alreadyActive) {
                 ClockGestures.updateConfig(config);
                 ClockGestures.watch(clock, shade);
@@ -317,6 +341,12 @@ public final class SecondsHook implements IXposedHookLoadPackage {
         if (initialized) return;
         initialized = true;
         Context app = context.getApplicationContext(); appContext = app == null ? context : app;
+        try {
+            PowerManager power = appContext.getSystemService(PowerManager.class);
+            if (power != null) asleep = !power.isInteractive();
+        } catch (RuntimeException unavailable) {
+            // Screen broadcasts can still update the initial state.
+        }
         ClockGestures.initialize((view, shade) -> IO.execute(() -> {
             try {
                 if (shade) ClockConfig.toggleShadeRemote(appContext);
@@ -347,14 +377,14 @@ public final class SecondsHook implements IXposedHookLoadPackage {
                     else if (Intent.ACTION_SCREEN_ON.equals(action) || Intent.ACTION_USER_PRESENT.equals(action)) asleep = false;
                     if (asleep) {
                         main().removeCallbacks(TICK);
-                        main().removeCallbacks(TASK_UPDATE);
                         queued = false;
                         nextTickDue = 0;
                         NetworkClock.dismissPreview();
-                    } else {
-                        updateTasks();
-                        recover();
                     }
+                    // Tasks may run while Android already has the CPU awake. The clock
+                    // ticker still suspends all screen updates while the display is off.
+                    updateTasks();
+                    if (!asleep) recover();
                 } catch (Throwable error) { reportRecovery("screen event retry: " + error); }
                 finally {
                     main().removeCallbacks(WATCHDOG); watchdogQueued = false;
@@ -367,6 +397,7 @@ public final class SecondsHook implements IXposedHookLoadPackage {
             else appContext.registerReceiver(receiver, filter);
         } catch (Throwable error) { XposedBridge.log(TAG + "screen receiver unavailable: " + error); }
         requestConfig();
+        armWatchdog();
     }
 
     private static void requestConfig() {
@@ -384,8 +415,7 @@ public final class SecondsHook implements IXposedHookLoadPackage {
             main().post(() -> {
                 reading = false;
                 if (!readDirty && result != null) {
-                    boolean discover = result.detectionRequest != config.detectionRequest
-                            || !result.clockName.equals(config.clockName) || result.detectedName.isEmpty();
+                    boolean discover = !result.clockName.equals(config.clockName) || ACTIVE.isEmpty();
                     config = result;
                     ClockGestures.updateConfig(result);
                     reportedConfigError = false; configRetry = 5000L;
@@ -397,6 +427,7 @@ public final class SecondsHook implements IXposedHookLoadPackage {
                         } catch (Throwable error) { reportRecovery("clock recognition retry: " + error); }
                     }
                     if (!result.networkPreview) NetworkClock.dismissPreview();
+                    handleConnectionRequest(result);
                     handleSettingsRequests(result);
                     updateTasks();
                 }
@@ -456,8 +487,7 @@ public final class SecondsHook implements IXposedHookLoadPackage {
     private static void updateTasks() {
         try {
             main().removeCallbacks(TASK_UPDATE);
-            if (asleep) return;
-            if (config.tasks.isEmpty() || config.tasks.equals("[]")) {
+            if (!config.enabled || config.tasks.isEmpty() || config.tasks.equals("[]")) {
                 task = null;
                 lastTaskRequest = null;
             } else {
@@ -470,12 +500,12 @@ public final class SecondsHook implements IXposedHookLoadPackage {
                 String occurrence = task.occurrenceToken;
                 if (occurrence != null && !occurrence.equals(lastTaskRequest) && appContext != null) {
                     long start = task.occurrenceMillis;
-                    Boolean dark = task.darkTheme;
                     lastTaskRequest = occurrence;
                     IO.execute(() -> {
                         try {
-                            if (ClockExtras.applyRemotePalette(appContext, occurrence, start) && dark != null) {
-                                changeSystemTheme(dark);
+                            Bundle applied = ClockExtras.applyRemotePalette(appContext, occurrence, start);
+                            if (applied != null && applied.containsKey(ClockExtras.PALETTE_THEME_DARK)) {
+                                changeSystemTheme(applied.getBoolean(ClockExtras.PALETTE_THEME_DARK));
                             }
                         }
                         catch (Throwable error) {
@@ -487,7 +517,7 @@ public final class SecondsHook implements IXposedHookLoadPackage {
                     });
                 }
             }
-            NetworkClock.updatePreview(previewConfig());
+            if (!asleep) NetworkClock.updatePreview(previewConfig());
         } catch (Throwable error) {
             task = null;
             reportRecovery("clock task update failed: " + error);
@@ -556,22 +586,35 @@ public final class SecondsHook implements IXposedHookLoadPackage {
                 ? clock.getClass().getSimpleName() : resource;
     }
 
-    private static void reportClock(TextView clock) {
-        String name = statusClockName(clock);
-        String request = config.detectionRequest + ":" + name;
-        if (name.isEmpty() || !config.detectedName.isEmpty() || detectionInFlight != null) return;
+    private static void handleConnectionRequest(ClockConfig result) {
+        long token = result.detectionRequest;
+        if (token == 0 || token == connectionProbe || !freshConnection(result)) return;
+        connectionProbe = token;
+        connectionDeadline = SystemClock.uptimeMillis() + 1200;
+        main().removeCallbacks(CONNECTION_PROBE);
+        probeConnection();
+    }
+
+    private static void probeConnection() {
         long generation = config.detectionRequest;
-        detectionInFlight = request;
+        if (generation != connectionProbe || !freshConnection(config)) return;
+        String clock = "";
+        try { clock = discoverInKnownRoots(config); }
+        catch (Throwable error) { reportRecovery("connection probe: " + error); }
+        if (clock.isEmpty() && SystemClock.uptimeMillis() < connectionDeadline) {
+            main().postDelayed(CONNECTION_PROBE, 300);
+            return;
+        }
+        String result = clock;
         IO.execute(() -> {
-            boolean result = false;
-            try { result = ClockExtras.reportRemote(appContext, name, generation); }
+            try { ClockExtras.reportRemote(appContext, result, generation); }
             catch (Throwable error) { reportDispatchFailure(error); }
-            boolean reported = result;
-            main().post(() -> {
-                if (request.equals(detectionInFlight)) detectionInFlight = null;
-                if (reported && generation == config.detectionRequest) config.detectedName = name;
-            });
         });
+    }
+
+    private static boolean freshConnection(ClockConfig clock) {
+        long age = System.currentTimeMillis() - clock.detectionRequestedAt;
+        return clock.detectionRequestedAt != 0 && age >= 0 && age < ClockExtras.DETECTION_TTL;
     }
 
     private static void schedule(long interval) {
@@ -647,7 +690,7 @@ public final class SecondsHook implements IXposedHookLoadPackage {
         if (now >= nextDiscovery) {
             nextDiscovery = now + 15000L;
             for (Object owner : new ArrayList<>(MANAGERS.keySet())) discoverManager(owner);
-            if (!ACTIVE.containsValue(false) || !ACTIVE.containsValue(true) || config.detectedName.isEmpty()) {
+            if (!ACTIVE.containsValue(false) || !ACTIVE.containsValue(true)) {
                 try { discoverInKnownRoots(); }
                 catch (Throwable error) { reportRecovery("clock discovery retry: " + error); }
             }
@@ -667,32 +710,53 @@ public final class SecondsHook implements IXposedHookLoadPackage {
     }
 
     private static void discoverInKnownRoots() {
+        discoverInKnownRoots(null);
+    }
+
+    private static String discoverInKnownRoots(ClockConfig probe) {
         // A strict node budget keeps recovery independent of the full shade hierarchy.
         ArrayDeque<View> pending = new ArrayDeque<>();
         pending.addAll(new ArrayList<>(ROOTS.keySet()));
         Set<View> visited = Collections.newSetFromMap(new IdentityHashMap<>());
         int budget = 4096;
+        String detected = "";
+        boolean primary = false;
         while (!pending.isEmpty() && budget-- > 0) {
             View view = pending.removeFirst();
             if (!visited.add(view) || !view.isAttachedToWindow()) continue;
             if (view instanceof TextView) {
                 TextView clock = (TextView) view;
                 Boolean shade = ACTIVE.get(clock);
+                Boolean nativeKind = shade == null || probe != null ? kind(view.getClass()) : null;
                 if (shade == null) {
-                    shade = kind(view.getClass());
+                    shade = nativeKind;
                     if (shade == null) shade = ClockDiscovery.kind(clock, config.clockName);
                     if (shade != null) register(clock, shade);
-                } else if (!testing && !shade && visible(clock)) reportClock(clock);
+                }
+                if (probe != null && !primary) {
+                    boolean nativeStatus = Boolean.FALSE.equals(nativeKind);
+                    boolean match = probe.detectionAutomatic
+                            ? nativeStatus || Boolean.FALSE.equals(ClockDiscovery.kind(clock, ""))
+                            : Boolean.FALSE.equals(shade) && accepts(clock, false);
+                    if (match && (nativeStatus || detected.isEmpty()) && visible(clock) && clock.getWidth() > 0) {
+                        String name = ClockExtras.resourceName(statusClockName(clock));
+                        if (!name.isEmpty()) {
+                            detected = name;
+                            primary = nativeStatus;
+                        }
+                    }
+                }
             }
             if (view instanceof ViewGroup) {
                 ViewGroup group = (ViewGroup)view;
                 for (int i = 0; i < group.getChildCount() && pending.size() < budget; i++) pending.addLast(group.getChildAt(i));
             }
         }
+        return detected;
     }
 
     private static void reportRecovery(String reason) {
-        if (recoveryLogs++ < 20) XposedBridge.log(TAG + "v19 " + reason + "; active=" + ACTIVE.size());
+        if (recoveryLogs++ < 20) XposedBridge.log(TAG + "v20 " + reason + "; active=" + ACTIVE.size());
     }
 
     private static boolean visible(TextView view) {
@@ -872,10 +936,11 @@ public final class SecondsHook implements IXposedHookLoadPackage {
         KINDS.clear(); ORIGINALS.clear(); STATES.clear(); MANAGERS.clear();
         main().removeCallbacks(TICK); main().removeCallbacks(WATCHDOG); main().removeCallbacks(CONFIG_RETRY);
         main().removeCallbacks(TASK_UPDATE);
+        main().removeCallbacks(CONNECTION_PROBE);
         queued = false; watchdogQueued = false; asleep = false;
         nextTickDue = nextVisibilityCheck = nextDiscovery = nextConfigCheck = 0; recoveryLogs = 0;
         config = ClockConfig.safeFallback(); wallTime = System::currentTimeMillis; testing = true;
-        task = null; lastTaskRequest = null; detectionInFlight = null;
+        task = null; lastTaskRequest = null; connectionProbe = connectionDeadline = 0;
         lastAutoTimeRequest = 0; lastThemeRequest = 0;
         loggedFirstPaint = false; ClockGestures.resetForTests();
     }

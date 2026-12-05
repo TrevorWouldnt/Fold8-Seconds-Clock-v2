@@ -14,4 +14,6 @@
     <string name="network_clock_close">Tutup pratinjau waktu</string>
     <string name="network_clock_resize">Ubah ukuran pratinjau waktu</string>
     <string name="network_clock_preview_local">Waktu lokal</string>
+    <string name="network_clock_cached">Perkiraan waktu jaringan: %1$s</string>
+    <string name="network_clock_cached_title">Perkiraan waktu</string>
 </resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clock_seconds_connection_checking">SystemUI との接続を確認中…</string>
+    <string name="clock_seconds_connection_inactive">SystemUI から応答がありません。Vector でモジュールの適用範囲を確認して、SystemUI を再起動してください。</string>
+    <string name="clock_seconds_connection_no_clock">SystemUI は応答しましたが、ステータスバーの時計が見つかりませんでした。</string>
+    <string name="clock_seconds_connection_recheck">接続を確認</string>
+</resources>

@@ -5,6 +5,7 @@ import static com.fold8.secondsclock.ClockPalette.GRADIENT;
 import static com.fold8.secondsclock.ClockPalette.INHERIT;
 import static com.fold8.secondsclock.ClockPalette.OFF;
 import static com.fold8.secondsclock.ClockPalette.SYSTEM;
+import static com.fold8.secondsclock.ClockPalette.USE_DIGIT;
 
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -223,7 +224,7 @@ final class ClockPaletteEditor {
             shape.setCornerRadius(dp(activity, 14));
             if (!selected) shape.setStroke(dp(activity, 1), 0x44C4ADFF);
             button.setBackground(new RippleDrawable(ColorStateList.valueOf(0x66C4ADFF), shape, null));
-            button.setTextColor(Color.luminance(color) > 0.34 ? Color.BLACK : Color.WHITE);
+            button.setTextColor(contrastingLabel(color));
         }
 
         private void openEditor(int mode, int slot) {
@@ -258,6 +259,8 @@ final class ClockPaletteEditor {
         private final EditText hex;
         private final SeekBar[] sliders = new SeekBar[3];
         private final Button inherit;
+        private final Button systemColor;
+        private final Button digitColor;
         private final Button applyTheme;
         private final float[] hsv = {210f, 0.35f, 1f};
         private final Runnable previewTick = this::tick;
@@ -388,8 +391,10 @@ final class ClockPaletteEditor {
             addQuickColors();
             for (int i = 0; i < sliders.length; i++) addSlider(i);
             LinearLayout automatic = new LinearLayout(activity);
-            Button system = weightedButton(automatic, R.string.clock_palette_system);
-            system.setOnClickListener(v -> { writeColor(SYSTEM); syncValues(true); });
+            systemColor = weightedButton(automatic, R.string.clock_palette_system);
+            systemColor.setOnClickListener(v -> { writeColor(SYSTEM); syncValues(true); });
+            digitColor = weightedButton(automatic, R.string.clock_palette_use_digit);
+            digitColor.setOnClickListener(v -> { writeColor(USE_DIGIT); syncValues(true); });
             inherit = weightedButton(automatic, R.string.clock_palette_dark_fallback);
             inherit.setOnClickListener(v -> { writeColor(INHERIT); syncValues(true); });
             options.addView(automatic);
@@ -516,6 +521,7 @@ final class ClockPaletteEditor {
             dark.setEnabled(useLight);
             light.setEnabled(!useLight);
             inherit.setVisibility(useLight ? View.VISIBLE : View.GONE);
+            digitColor.setVisibility(mode == GRADIENT ? View.VISIBLE : View.GONE);
             updateFields();
             updateEffects();
             syncValues(true);
@@ -547,7 +553,7 @@ final class ClockPaletteEditor {
             button.setPadding(0, 0, 0, 0);
             button.setContentDescription(description);
             button.setSelected(position == slot);
-            int color = colorAt(position);
+            int color = displayColorAt(position);
             styleField(button, color, position == slot);
             LinearLayout.LayoutParams layout = new LinearLayout.LayoutParams(0, dp(activity, 48), 1f);
             layout.setMarginEnd(dp(activity, 3));
@@ -565,18 +571,18 @@ final class ClockPaletteEditor {
             for (int i = 0; i < fields.getChildCount(); i++) {
                 Button button = (Button) fields.getChildAt(i);
                 button.setSelected(i == slot);
-                styleField(button, colorAt(i), i == slot);
+                styleField(button, displayColorAt(i), i == slot);
             }
         }
 
         private void styleField(Button button, int color, boolean selected) {
             GradientDrawable backing = new GradientDrawable();
             backing.setCornerRadius(dp(activity, 8));
-            backing.setColor(color == SYSTEM || color == INHERIT ? CARD_DARK : color);
+            int background = color == SYSTEM ? CARD_DARK : color;
+            backing.setColor(background);
             backing.setStroke(dp(activity, selected ? 2 : 1), selected ? ACCENT : CARD_DARK);
             button.setBackground(new RippleDrawable(ColorStateList.valueOf(0x448CBFFF), backing, null));
-            button.setTextColor(color != SYSTEM && color != INHERIT && Color.luminance(color) > 0.34
-                    ? Color.BLACK : Color.WHITE);
+            button.setTextColor(contrastingLabel(background));
         }
 
         private void updateEffects() {
@@ -615,6 +621,15 @@ final class ClockPaletteEditor {
             return profile.digits[position];
         }
 
+        private int displayColorAt(int position) {
+            ClockPalette.Profile resolved = useLight ? lightProfile.withFallback(darkProfile) : darkProfile;
+            if (mode == GRADIENT) {
+                return position == 0 ? resolved.gradientColor(false, 0)
+                        : resolved.gradientColor(true, ClockPalette.SLOTS - 1);
+            }
+            return resolved.digits[position];
+        }
+
         private ClockPalette.Profile profile() { return useLight ? lightProfile : darkProfile; }
 
         private void setProfile(ClockPalette.Profile profile) {
@@ -643,29 +658,34 @@ final class ClockPaletteEditor {
         private void syncValues(boolean includeHex) {
             editingControls = true;
             int raw = colorAt(slot);
-            int display = raw;
-            if (display == INHERIT) {
-                if (mode == GRADIENT) display = slot == 0 ? darkProfile.start : darkProfile.end;
-                else display = darkProfile.digits[slot];
-            }
+            int display = displayColorAt(slot);
             if (display == SYSTEM) display = useLight ? AUTO_LIGHT : AUTO_DARK;
             Color.colorToHSV(display, hsv);
             sliders[0].setProgress((int) hsv[0]);
             sliders[1].setProgress(Math.round(hsv[1] * 100));
             sliders[2].setProgress(Math.round(hsv[2] * 100));
             if (includeHex) setHexText(raw);
+            updateSourceSelection(raw);
             editingControls = false;
         }
 
         private void syncHex() {
             editingControls = true;
-            setHexText(colorAt(slot));
+            int raw = colorAt(slot);
+            setHexText(raw);
+            updateSourceSelection(raw);
             editingControls = false;
+        }
+
+        private void updateSourceSelection(int color) {
+            systemColor.setSelected(color == SYSTEM);
+            digitColor.setSelected(color == USE_DIGIT);
+            inherit.setSelected(color == INHERIT);
         }
 
         private void setHexText(int raw) {
             hex.setError(null);
-            hex.setText(raw == SYSTEM || raw == INHERIT ? "" : ClockConfig.printColor(raw));
+            hex.setText((raw >>> 24) == 255 ? ClockConfig.printColor(raw) : "");
             hex.setSelection(hex.length());
         }
 
@@ -912,9 +932,10 @@ final class ClockPaletteEditor {
             ClockPalette.Profile profile = palette.resolve(light);
             int automatic = light ? AUTO_LIGHT : AUTO_DARK;
             if (palette.mode == GRADIENT) {
-                int start = endpoint(profile.start, profile.digits[0], automatic);
-                int end = endpoint(profile.end, profile.digits[ClockPalette.SLOTS - 1], automatic);
-                paint.setShader(ClockShaders.create(profile.effect, start, end, 0, 0, width, height));
+                int start = profile.gradientColor(false, 0);
+                int end = profile.gradientColor(true, ClockPalette.SLOTS - 1);
+                paint.setShader(ClockShaders.create(profile.effect, start == SYSTEM ? automatic : start,
+                        end == SYSTEM ? automatic : end, 0, 0, width, height));
                 canvas.drawRoundRect(0, 0, width, height, 5, 5, paint);
                 paint.setShader(null);
             } else {
@@ -927,10 +948,11 @@ final class ClockPaletteEditor {
             }
         }
 
-        private int endpoint(int configured, int digit, int automatic) {
-            if (configured != SYSTEM) return configured;
-            return digit == SYSTEM ? automatic : digit;
-        }
+    }
+
+    static int contrastingLabel(int background) {
+        double luminance = Color.luminance(background);
+        return (luminance + 0.05) / 0.05 >= 1.05 / (luminance + 0.05) ? Color.BLACK : Color.WHITE;
     }
 
     private static Button button(Context context, int label) {

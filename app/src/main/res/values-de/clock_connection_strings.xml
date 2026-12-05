@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clock_seconds_connection_checking">Verbindung zur Systemoberfläche wird geprüft…</string>
+    <string name="clock_seconds_connection_inactive">Die Systemoberfläche antwortet nicht. Prüfe den Modulbereich in Vector und starte die Systemoberfläche neu.</string>
+    <string name="clock_seconds_connection_no_clock">Die Systemoberfläche hat geantwortet. In der Statusleiste wurde keine Uhr gefunden.</string>
+    <string name="clock_seconds_connection_recheck">Verbindung prüfen</string>
+</resources>

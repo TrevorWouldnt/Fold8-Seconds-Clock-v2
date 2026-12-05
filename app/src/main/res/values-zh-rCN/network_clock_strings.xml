@@ -14,4 +14,6 @@
     <string name="network_clock_close">关闭时间预览</string>
     <string name="network_clock_resize">调整时间预览大小</string>
     <string name="network_clock_preview_local">本地时间</string>
+    <string name="network_clock_cached">估算网络时间：%1$s</string>
+    <string name="network_clock_cached_title">估算时间</string>
 </resources>

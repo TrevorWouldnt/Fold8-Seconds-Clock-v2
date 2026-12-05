@@ -12,6 +12,7 @@ import org.robolectric.annotation.Config;
 
 import java.time.Instant;
 import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.List;
 
 @RunWith(RobolectricTestRunner.class)
@@ -87,6 +88,11 @@ public class ClockScheduleTest {
         assertEquals("green", state.persistentPalette);
         assertEquals(Boolean.TRUE, state.darkTheme);
         assertEquals(second, state.occurrenceMillis);
+        assertEquals(task.id, state.occurrenceTaskId);
+        assertEquals(task.rotationStart, state.occurrenceRotationStart);
+        assertEquals(List.of("blue", "green"), state.occurrencePalettes);
+        assertEquals(1, state.occurrencePaletteIndex);
+        assertFalse(state.occurrenceOneTime);
         assertEquals(state.occurrenceToken, ClockSchedule.resolve(stored, second + 59_999, UTC).occurrenceToken);
         assertNull(ClockSchedule.resolve(stored, second + 60_000, UTC).persistentPalette);
         assertNull(ClockSchedule.resolve(stored, second + 60_000, UTC).darkTheme);
@@ -112,7 +118,27 @@ public class ClockScheduleTest {
         ClockSchedule.State state = at(task, task.onceAt + 60_000, UTC);
         assertNull(state.seconds);
         assertEquals(Long.MAX_VALUE, state.nextChangeMillis);
-        assertEquals("[]", ClockSchedule.normalize("{bad"));
+        assertTrue(ClockSchedule.parse("{bad").isEmpty());
+    }
+
+    @Test public void newPaletteTaskStartsWithItsFirstFutureOccurrence() {
+        ClockSchedule.Task task = new ClockSchedule.Task();
+        task.action = ClockSchedule.Action.PALETTE_CHANGE;
+        task.rotationStart = time("2026-12-07T13:00:30Z");
+        task.palettes.addAll(List.of("blue", "green"));
+        ClockSchedule.State created = at(task, task.rotationStart, UTC);
+        assertNull(created.persistentPalette);
+        long first = time("2026-12-07T14:00:00Z");
+        assertEquals(first, created.nextChangeMillis);
+        assertEquals("blue", at(task, first, UTC).persistentPalette);
+        assertEquals("green", at(task, time("2026-12-07T15:00:00Z"), UTC).persistentPalette);
+    }
+
+    @Test public void oneTimeDefaultUsesUpcomingLocalDayAndRecurringTime() {
+        ZoneId zone = ZoneId.of("America/Los_Angeles");
+        ZonedDateTime morning = Instant.parse("2026-12-05T16:00:00Z").atZone(zone);
+        assertEquals(time("2026-12-05T17:00:00Z"), ClockScheduleEditor.nextOneTime(morning, 9, 0));
+        assertEquals(time("2026-12-06T17:00:00Z"), ClockScheduleEditor.nextOneTime(morning.plusHours(2), 9, 0));
     }
 
     private static long time(String value) {

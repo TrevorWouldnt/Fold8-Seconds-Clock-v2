@@ -57,4 +57,5 @@
     <string name="clock_palette_terrazzo">테라조</string>
     <string name="clock_palette_qr">QR 코드</string>
     <string name="clock_palette_mercury">액체 수은</string>
+    <string name="clock_palette_use_digit">숫자 색상 사용</string>
 </resources>

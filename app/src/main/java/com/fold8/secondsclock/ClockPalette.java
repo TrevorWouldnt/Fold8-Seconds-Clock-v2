@@ -36,6 +36,7 @@ final class ClockPalette {
     static final int GRADIENT = 2;
     static final int SYSTEM = 0;
     static final int INHERIT = 1;
+    static final int USE_DIGIT = 2;
     static final int SLOTS = 6;
     private static final int MAX_JSON_LENGTH = 4096;
     private static final Pattern TIME = Pattern.compile(
@@ -75,10 +76,12 @@ final class ClockPalette {
         if (palette.mode == GRADIENT) {
             int start = time.start();
             int end = time.end();
-            int first = profile.start != SYSTEM ? profile.start : profile.digits[0];
+            int first = profile.gradientColor(false, 0);
             int lastSlot = time.group(5) == null ? 3 : 5;
-            int last = profile.end != SYSTEM ? profile.end : profile.digits[lastSlot];
-            if (first == SYSTEM && last == SYSTEM) return text;
+            int last = profile.gradientColor(true, lastSlot);
+            boolean plainGradient = profile.effect == ClockShaders.Effect.HORIZONTAL.ordinal()
+                    || profile.effect == ClockShaders.Effect.VERTICAL.ordinal();
+            if (first == SYSTEM && last == SYSTEM && plainGradient) return text;
             SpannableString result = new SpannableString(text);
             // Asking Layout for the text width from updateDrawState can recurse in TextView.
             result.setSpan(new GradientSpan(view, text.toString(), start, end, first, last, profile.effect),
@@ -214,7 +217,8 @@ final class ClockPalette {
             int[] digits = new int[SLOTS];
             int color = inherit ? INHERIT : SYSTEM;
             Arrays.fill(digits, color);
-            return new Profile(digits, color, color, inherit ? -1 : 0);
+            int endpoint = inherit ? INHERIT : USE_DIGIT;
+            return new Profile(digits, endpoint, endpoint, inherit ? -1 : 0);
         }
 
         static Profile parse(JSONObject object, boolean inherit) {
@@ -225,8 +229,8 @@ final class ClockPalette {
             for (int i = 0; i < SLOTS; i++) {
                 digits[i] = array == null ? fallback : ofColor(array.optInt(i, fallback), fallback);
             }
-            return new Profile(digits, ofColor(object.optInt("start", fallback), fallback),
-                    ofColor(object.optInt("end", fallback), fallback),
+            return new Profile(digits, readEndpoint(object, "start", inherit),
+                    readEndpoint(object, "end", inherit),
                     ClockConfig.clamp(object.optInt("effect", inherit ? -1 : 0), inherit ? -1 : 0,
                             ClockShaders.Effect.values().length - 1));
         }
@@ -234,6 +238,20 @@ final class ClockPalette {
         private static int ofColor(int color, int fallback) {
             if (color == SYSTEM || (color == INHERIT && fallback == INHERIT)) return color;
             return (color >>> 24) == 255 ? color : fallback;
+        }
+
+        private static int readEndpoint(JSONObject object, String key, boolean inherit) {
+            int fallback = inherit ? INHERIT : USE_DIGIT;
+            int color = object.optInt(key, fallback);
+            // v19 used zero as automatic for gradient endpoints. Keep the rendered
+            // choice for saved settings, presets, and task snapshots from that version.
+            if (color == SYSTEM && !object.optBoolean("explicitEndpoints")) return USE_DIGIT;
+            return color == USE_DIGIT ? color : ofColor(color, fallback);
+        }
+
+        int gradientColor(boolean endPoint, int slot) {
+            int color = endPoint ? end : start;
+            return color == USE_DIGIT ? digits[slot] : color;
         }
 
         Profile withFallback(Profile base) {
@@ -251,7 +269,7 @@ final class ClockPalette {
             JSONArray encoded = new JSONArray();
             for (int color : digits) encoded.put(color);
             return new JSONObject().put("digits", encoded).put("start", start)
-                    .put("end", end).put("effect", effect);
+                    .put("end", end).put("effect", effect).put("explicitEndpoints", true);
         }
     }
 

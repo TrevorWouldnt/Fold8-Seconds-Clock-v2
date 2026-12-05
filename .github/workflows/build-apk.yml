@@ -50,6 +50,8 @@ jobs:
       - name: Test, lint, and build debug APK
         id: validation
         shell: bash
+        env:
+          FOLD8_CI_MAVEN_MIRROR: 'true'
         run: ./gradlew --no-daemon --max-workers=4 :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleRelease 2>&1 | tee build-validation.log
       - name: Report validation results
         if: always() && steps.validation.outcome != 'skipped'

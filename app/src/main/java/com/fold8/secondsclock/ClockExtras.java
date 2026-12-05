@@ -5,17 +5,26 @@ import android.content.SharedPreferences;
 import android.os.Bundle;
 
 import java.time.ZoneId;
+import java.util.HashSet;
+import java.util.Set;
 
 /** Clock Seconds preferences shared through the existing Control Lab provider. */
 final class ClockExtras {
     static final String APPLY_TASK_PALETTE = "applyTaskPalette";
+    static final String PALETTE_THEME_DARK = "appliedPaletteThemeDark";
     static final String REPORT_CLOCK = "reportClock";
     static final String REPORT_AUTO_TIME = "reportAutoTime";
     static final String REPORT_THEME = "reportTheme";
     static final String DETECTION_REQUEST = "detectionRequest";
+    static final long DETECTION_TTL = 5_000;
     static final long REQUEST_TTL = 8_000;
     private static final String FILE = "clock_seconds_features";
+    private static final String TRACKED_PALETTE_TASK = "paletteTask:";
     private static final String DETECTED = "detectedClockName";
+    private static final String DETECT_REQUESTED_AT = "detectRequestedAt";
+    private static final String DETECT_AUTOMATIC = "detectAutomatic";
+    private static final String DETECT_RESPONSE = "detectResponse";
+    private static final String DETECT_RESULT = "detectResult";
 
     int gesture = 1;
     boolean preview = true;
@@ -26,7 +35,8 @@ final class ClockExtras {
     String clockName = "";
     String palette = "";
     String tasks = "";
-    long detectionRequest;
+    long detectionRequest, detectionRequestedAt;
+    boolean detectionAutomatic;
     String detected = "";
     long autoTimeRequest, autoTimeRequestedAt;
     long themeRequest, themeRequestedAt;
@@ -37,7 +47,7 @@ final class ClockExtras {
                 .getSharedPreferences(FILE, Context.MODE_PRIVATE);
     }
 
-    static ClockExtras loadLocal(Context context) {
+    static synchronized ClockExtras loadLocal(Context context) {
         SharedPreferences prefs = prefs(context);
         ClockExtras extras = new ClockExtras();
         extras.gesture = prefs.getInt("gesture", extras.gesture);
@@ -51,6 +61,10 @@ final class ClockExtras {
         extras.tasks = prefs.getString("tasks", "");
         extras.detectionRequest = prefs.getLong(DETECTION_REQUEST, 0);
         extras.detected = prefs.getString(DETECTED, "");
+        if (prefs.getLong(DETECT_RESPONSE, 0) != extras.detectionRequest) {
+            extras.detectionRequestedAt = prefs.getLong(DETECT_REQUESTED_AT, 0);
+            extras.detectionAutomatic = prefs.getBoolean(DETECT_AUTOMATIC, false);
+        }
         if (prefs.getInt("autoTimeResult", 0) == 0) {
             extras.autoTimeRequest = prefs.getLong("autoTimeRequest", 0);
             extras.autoTimeRequestedAt = prefs.getLong("autoTimeRequestedAt", 0);
@@ -69,7 +83,8 @@ final class ClockExtras {
         SharedPreferences.Editor edit = prefs.edit().putInt("gesture", ClockConfig.clamp(gesture, 0, 2))
                 .putBoolean("preview", preview).putString("clockName", normalized);
         if (!normalized.equals(prefs.getString("clockName", ""))) {
-            edit.remove(DETECTED).putLong(DETECTION_REQUEST, prefs.getLong(DETECTION_REQUEST, 0) + 1);
+            edit.remove(DETECTED).remove(DETECT_REQUESTED_AT)
+                    .putLong(DETECTION_REQUEST, prefs.getLong(DETECTION_REQUEST, 0) + 1);
         }
         return commit(context, edit);
     }
@@ -93,26 +108,53 @@ final class ClockExtras {
     }
 
     static synchronized boolean saveTasks(Context context, String json) {
-        return commit(context, prefs(context).edit().putString("tasks", ClockSchedule.normalize(json)));
+        SharedPreferences prefs = prefs(context);
+        var tasks = ClockSchedule.parse(json);
+        SharedPreferences.Editor edit = prefs.edit().putString("tasks", ClockSchedule.encode(tasks));
+        Set<String> expectedCursors = new HashSet<>();
+        for (ClockSchedule.Task task : tasks) expectedCursors.add(TRACKED_PALETTE_TASK + task.id);
+        for (String key : prefs.getAll().keySet()) {
+            if (key.startsWith(TRACKED_PALETTE_TASK) && !expectedCursors.contains(key)) edit.remove(key);
+        }
+        return commit(context, edit);
     }
 
-    static String detectedName(Context context) {
-        return prefs(context).getString(DETECTED, "");
-    }
-
-    static synchronized boolean requestDetection(Context context) {
+    static synchronized long requestDetection(Context context, boolean automatic) {
         SharedPreferences prefs = prefs(context);
         long request = prefs.getLong(DETECTION_REQUEST, 0) + 1;
-        return commit(context, prefs.edit().remove(DETECTED).remove("clockName")
-                .putLong(DETECTION_REQUEST, request));
+        boolean saved = commit(context, prefs.edit().putLong(DETECTION_REQUEST, request)
+                .putLong(DETECT_REQUESTED_AT, System.currentTimeMillis())
+                .putBoolean(DETECT_AUTOMATIC, automatic));
+        return saved ? request : 0;
+    }
+
+    /** Null means no reply, an empty reply means the hook found no clock. */
+    static synchronized String detectionResult(Context context, long request) {
+        SharedPreferences prefs = prefs(context);
+        if (request == 0 || request != prefs.getLong(DETECTION_REQUEST, 0)
+                || request != prefs.getLong(DETECT_RESPONSE, 0)) return null;
+        return prefs.getString(DETECT_RESULT, "");
     }
 
     static synchronized boolean reportDetected(Context context, String name, long request) {
         SharedPreferences prefs = prefs(context);
+        long requestedAt = prefs.getLong(DETECT_REQUESTED_AT, 0);
+        long age = System.currentTimeMillis() - requestedAt;
+        if (request == 0 || request != prefs.getLong(DETECTION_REQUEST, 0)
+                || request == prefs.getLong(DETECT_RESPONSE, 0)
+                || requestedAt == 0 || age < 0 || age >= DETECTION_TTL || name == null) return false;
         String normalized = resourceName(name);
-        if (normalized.isEmpty() || request != prefs.getLong(DETECTION_REQUEST, 0)) return false;
-        if (normalized.equals(prefs.getString(DETECTED, ""))) return true;
-        return commit(context, prefs.edit().putString(DETECTED, normalized));
+        if (!name.isEmpty() && normalized.isEmpty()) return false;
+        SharedPreferences.Editor edit = prefs.edit().putLong(DETECT_RESPONSE, request)
+                .putString(DETECT_RESULT, normalized);
+        if (!normalized.isEmpty()) {
+            boolean automatic = prefs.getBoolean(DETECT_AUTOMATIC, false);
+            String manual = prefs.getString("clockName", "");
+            if (!automatic && !manual.isEmpty() && !manual.equalsIgnoreCase(normalized)) return false;
+            if (automatic) edit.remove("clockName");
+            edit.putString(DETECTED, normalized);
+        }
+        return commit(context, edit);
     }
 
     static ClockSchedule.State currentTask(Context context) {
@@ -120,25 +162,56 @@ final class ClockExtras {
                 System.currentTimeMillis(), ZoneId.systemDefault());
     }
 
-    static synchronized boolean applyScheduledPalette(Context context, String token, long start) {
+    static synchronized Bundle applyScheduledPalette(Context context, String token, long start,
+                                                     long now, ZoneId zone) {
+        if (token == null || !ClockConfig.loadLocal(context).enabled) return null;
         SharedPreferences prefs = prefs(context);
-        long now = System.currentTimeMillis();
-        if (token == null || token.equals(prefs.getString("lastPaletteTask", ""))) return false;
+        String previousToken = prefs.getString("lastPaletteTask", "");
+        if (token.equals(previousToken)) return null;
         long manual = prefs.getLong("manualPaletteChange", 0);
         long previous = prefs.getLong("previousPaletteTaskStart", 0);
-        if ((manual <= now && manual > start) || (previous <= now && previous >= start)) return false;
-        ClockSchedule.State current = currentTask(context);
+        if ((manual <= now && manual > start) || (previous <= now && previous >= start)) return null;
+        ClockSchedule.State current = ClockSchedule.resolve(prefs.getString("tasks", ""), now, zone);
         if (!token.equals(current.occurrenceToken) || start != current.occurrenceMillis
-                || current.persistentPalette == null) return false;
-        return commit(context, prefs.edit().putString("palette", ClockPalette.normalize(current.persistentPalette))
-                .putString("lastPaletteTask", token).putLong("previousPaletteTaskStart", start));
+                || current.occurrencePalettes.isEmpty()) return null;
+        String cursorKey = TRACKED_PALETTE_TASK + current.occurrenceTaskId;
+        PaletteCursor cursor = PaletteCursor.read(prefs.getString(cursorKey, ""));
+        int paletteIndex = previousToken.startsWith(current.occurrenceTaskId + ":")
+                ? current.occurrencePaletteIndex : 0;
+        if (cursor != null && cursor.generation == current.occurrenceRotationStart) {
+            if (current.occurrenceOneTime || start <= cursor.lastStart) return null;
+            paletteIndex = cursor.nextIndex;
+        }
+        int count = current.occurrencePalettes.size();
+        paletteIndex = Math.floorMod(paletteIndex, count);
+        String palette = current.occurrencePalettes.get(paletteIndex);
+        String nextCursor = current.occurrenceRotationStart + ":" + start + ":" + ((paletteIndex + 1) % count);
+        if (!commit(context, prefs.edit().putString("palette", ClockPalette.normalize(palette))
+                .putString(cursorKey, nextCursor).putString("lastPaletteTask", token)
+                .putLong("previousPaletteTaskStart", start))) return null;
+        Bundle applied = new Bundle();
+        applied.putBoolean("applied", true);
+        if (current.darkTheme != null) applied.putBoolean(PALETTE_THEME_DARK, current.darkTheme);
+        return applied;
     }
 
-    static boolean applyRemotePalette(Context context, String token, long start) {
+    private record PaletteCursor(long generation, long lastStart, int nextIndex) {
+        static PaletteCursor read(String raw) {
+            String[] fields = raw.split(":", -1);
+            if (fields.length != 3) return null;
+            try {
+                return new PaletteCursor(Long.parseLong(fields[0]), Long.parseLong(fields[1]),
+                        Integer.parseInt(fields[2]));
+            } catch (NumberFormatException invalid) {
+                return null;
+            }
+        }
+    }
+
+    static Bundle applyRemotePalette(Context context, String token, long start) {
         Bundle extras = new Bundle();
         extras.putLong("start", start);
-        Bundle result = context.getContentResolver().call(ClockConfig.CONTENT_URI, APPLY_TASK_PALETTE, token, extras);
-        return result != null && result.getBoolean("applied");
+        return context.getContentResolver().call(ClockConfig.CONTENT_URI, APPLY_TASK_PALETTE, token, extras);
     }
 
     static boolean reportRemote(Context context, String name, long request) {
