@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Task terminology adapted from ClockSeconds 1.3.2 © kelebao (MIT). -->
+<resources>
+    <string name="lab_task_title">ამოცანები</string>
+    <string name="lab_task_add">ამოცანის დამატება</string>
+    <string name="lab_task_empty">ამოცანები არ არის</string>
+    <string name="lab_task_limit">შეგიძლიათ შეინახოთ მაქსიმუმ %1$d ამოცანა.</string>
+    <string name="lab_task_unnamed">ამოცანა %1$d</string>
+    <string name="lab_task_finished">დასრულებულია</string>
+    <string name="lab_task_edit">რედაქტირება</string>
+    <string name="lab_task_edit_named">%1$s-ის რედაქტირება</string>
+    <string name="lab_task_hourly">ყოველ საათში</string>
+    <string name="lab_task_daily">ყოველდღე</string>
+    <string name="lab_task_weekly">ყოველკვირა</string>
+    <string name="lab_task_once">ერთხელ</string>
+    <string name="lab_task_summary_daily">ყოველდღე %1$s-ზე</string>
+    <string name="lab_task_summary_weekly">ყოველ %1$s-ს, %2$s-ზე</string>
+    <string name="lab_task_summary_once">%1$s, %2$s-ზე</string>
+    <string name="lab_task_advance_value">%1$d წუთით ადრე</string>
+    <string name="lab_task_duration_value">%1$d წუთი</string>
+    <string name="lab_task_name">ამოცანის სახელი</string>
+    <string name="lab_task_repeat">ტრიგერი</string>
+    <string name="lab_task_date">თარიღი</string>
+    <string name="lab_task_weekday">კვირის დღე</string>
+    <string name="lab_task_time">დრო</string>
+    <string name="lab_task_action">მოქმედება</string>
+    <string name="lab_task_show">წამების ჩართვა</string>
+    <string name="lab_task_hide">წამების დამალვა</string>
+    <string name="lab_task_temporary_palette">პალიტრის გამოყენება ამოცანის დროს</string>
+    <string name="lab_task_change_palette">პალიტრის შეცვლა</string>
+    <string name="lab_task_system_theme">სისტემის თემა</string>
+    <string name="lab_task_theme_keep">მიმდინარე სისტემის თემის შენარჩუნება</string>
+    <string name="lab_task_theme_light">სისტემის ღია თემის ჩართვა</string>
+    <string name="lab_task_theme_dark">სისტემის მუქი თემის ჩართვა</string>
+    <string name="lab_task_advance">დაწყება ადრე</string>
+    <string name="lab_task_duration">ხანგრძლივობა</string>
+    <string name="lab_task_save">შენახვა</string>
+    <string name="lab_task_delete">ამოცანის წაშლა</string>
+    <string name="lab_task_palette_required">დაამატეთ სულ მცირე ერთი პალიტრა.</string>
+    <string name="lab_task_future_required">აირჩიეთ მომავალი თარიღი და დრო.</string>
+    <string name="lab_task_palette_description">ამოცანის ყოველი შესრულებისას ფერები ამ რიგით იცვლება.</string>
+    <string name="lab_task_up">ზემოთ გადატანა</string>
+    <string name="lab_task_remove">წაშლა</string>
+    <string name="lab_task_choose_palette">შენახული პალიტრის დამატება</string>
+    <string name="lab_task_create_palette">პალიტრის მორგება</string>
+    <string name="lab_task_confirm_delete">წაიშალოს ეს დაგეგმილი ამოცანა?</string>
+    <string name="lab_task_save_failed">დაგეგმილი ამოცანების შენახვა ვერ მოხერხდა.</string>
+    <string name="lab_task_range">შეიყვანეთ რიცხვი %1$d-დან %2$d-მდე.</string>
+</resources>

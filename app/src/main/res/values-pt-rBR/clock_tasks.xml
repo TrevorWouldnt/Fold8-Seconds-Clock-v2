@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Task terminology adapted from ClockSeconds 1.3.2 © kelebao (MIT). -->
+<resources>
+    <string name="lab_task_title">Tarefas</string>
+    <string name="lab_task_add">Adicionar tarefa</string>
+    <string name="lab_task_empty">Nenhuma tarefa</string>
+    <string name="lab_task_limit">Você pode salvar até %1$d tarefas.</string>
+    <string name="lab_task_unnamed">Tarefa %1$d</string>
+    <string name="lab_task_finished">Concluída</string>
+    <string name="lab_task_edit">Editar</string>
+    <string name="lab_task_edit_named">Editar %1$s</string>
+    <string name="lab_task_hourly">A cada hora</string>
+    <string name="lab_task_daily">Diariamente</string>
+    <string name="lab_task_weekly">Semanalmente</string>
+    <string name="lab_task_once">Uma vez</string>
+    <string name="lab_task_summary_daily">Todos os dias às %1$s</string>
+    <string name="lab_task_summary_weekly">Toda semana: %1$s às %2$s</string>
+    <string name="lab_task_summary_once">%1$s às %2$s</string>
+    <string name="lab_task_advance_value">%1$d min antes</string>
+    <string name="lab_task_duration_value">%1$d min</string>
+    <string name="lab_task_name">Nome da tarefa</string>
+    <string name="lab_task_repeat">Gatilho</string>
+    <string name="lab_task_date">Data</string>
+    <string name="lab_task_weekday">Dia da semana</string>
+    <string name="lab_task_time">Hora</string>
+    <string name="lab_task_action">Ação</string>
+    <string name="lab_task_show">Ativar segundos</string>
+    <string name="lab_task_hide">Ocultar segundos</string>
+    <string name="lab_task_temporary_palette">Usar a paleta durante a tarefa</string>
+    <string name="lab_task_change_palette">Trocar paleta</string>
+    <string name="lab_task_system_theme">Tema do sistema</string>
+    <string name="lab_task_theme_keep">Manter o tema atual do sistema</string>
+    <string name="lab_task_theme_light">Ativar o tema claro do sistema</string>
+    <string name="lab_task_theme_dark">Ativar o tema escuro do sistema</string>
+    <string name="lab_task_advance">Começar antes</string>
+    <string name="lab_task_duration">Duração</string>
+    <string name="lab_task_save">Salvar</string>
+    <string name="lab_task_delete">Excluir tarefa</string>
+    <string name="lab_task_palette_required">Adicione pelo menos uma paleta.</string>
+    <string name="lab_task_future_required">Escolha uma data e hora futuras.</string>
+    <string name="lab_task_palette_description">As cores alternam nesta ordem sempre que a tarefa é executada.</string>
+    <string name="lab_task_up">Mover para cima</string>
+    <string name="lab_task_remove">Remover</string>
+    <string name="lab_task_choose_palette">Adicionar paleta salva</string>
+    <string name="lab_task_create_palette">Personalizar paleta</string>
+    <string name="lab_task_confirm_delete">Excluir esta tarefa agendada?</string>
+    <string name="lab_task_save_failed">Não foi possível salvar as tarefas agendadas.</string>
+    <string name="lab_task_range">Digite um número entre %1$d e %2$d.</string>
+</resources>

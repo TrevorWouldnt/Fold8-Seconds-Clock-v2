@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="network_clock_title">Hora da rede</string>
+    <string name="network_clock_local">Hora do dispositivo: %1$s</string>
+    <string name="network_clock_network">Hora da rede: %1$s</string>
+    <string name="network_clock_difference">Diferença de hora do dispositivo: %1$+d s</string>
+    <string name="network_clock_checking">Verificando a hora da rede…</string>
+    <string name="network_clock_unavailable">Hora da rede indisponível</string>
+    <string name="network_clock_refresh">Atualizar hora da rede</string>
+    <string name="network_clock_sync">Sincronizar hora do dispositivo</string>
+    <string name="network_clock_sync_enabled">Data e hora automáticas estão ativadas</string>
+    <string name="network_clock_sync_unavailable">As configurações de data e hora não estão disponíveis</string>
+    <string name="network_clock_hint">Toque e mantenha pressionado o relógio na barra de status para abrir uma prévia que pode ser movida.</string>
+    <string name="network_clock_close">Fechar prévia da hora</string>
+    <string name="network_clock_resize">Redimensionar prévia da hora</string>
+    <string name="network_clock_preview_local">Hora local</string>
+</resources>

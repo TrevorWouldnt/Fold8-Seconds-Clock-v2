@@ -6,6 +6,7 @@ import android.content.Intent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
 
@@ -13,6 +14,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
 import org.robolectric.Shadows;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
@@ -62,6 +64,49 @@ public class ControlLabUiTest {
             assertEquals("Opening the toolbox must not run any root command", 0L,
                     (long) ReflectionHelpers.<Long>getField(activity, "rootTaskId"));
         } finally { controller.pause().stop().destroy(); }
+    }
+
+    @Test public void dashboardKeepsPreviewAndShortcutsUsableOnCoverAndInnerWidths() {
+        RuntimeEnvironment.getApplication().getSharedPreferences("clock_seconds_ui", 0)
+                .edit().putBoolean("auto_update", false).commit();
+        ActivityController<ClockSecondsActivity> controller =
+                Robolectric.buildActivity(ClockSecondsActivity.class).create().start().resume();
+        try {
+            ClockSecondsActivity activity = controller.get();
+            ScrollView root = ReflectionHelpers.getField(activity, "scroll");
+            TextView clock = ReflectionHelpers.getField(activity, "dashboardClock");
+            for (int width : new int[] {320, 760}) {
+                int widthPixels = dimension(activity, width);
+                int heightPixels = dimension(activity, 800);
+                root.measure(View.MeasureSpec.makeMeasureSpec(widthPixels, View.MeasureSpec.EXACTLY),
+                        View.MeasureSpec.makeMeasureSpec(heightPixels, View.MeasureSpec.EXACTLY));
+                root.layout(0, 0, widthPixels, heightPixels);
+                assertEquals(dimension(activity, Math.min(width, 620)), root.getChildAt(0).getWidth());
+                assertTrue(clock.getWidth() > dimension(activity, 160));
+                assertTrue(clock.length() >= 4);
+                assertEquals(1, clock.getLayout().getLineCount());
+            }
+
+            Switch seconds = find(root, Switch.class, activity.getString(R.string.clock_seconds_tile_label));
+            assertNotNull(seconds);
+            assertTrue(seconds.isChecked());
+            seconds.performClick();
+            assertFalse(ClockConfig.loadLocal(activity).seconds);
+
+            ClockTitleView title = find(root, ClockTitleView.class, activity.getString(R.string.clock_seconds_title));
+            assertNotNull(title);
+            assertTrue(title.isClickable());
+            assertNotNull(find(root, Button.class, activity.getString(R.string.clock_seconds_tasks)));
+            Button studio = find(root, Button.class, activity.getString(R.string.clock_seconds_control_lab));
+            assertNotNull(studio);
+            studio.performClick();
+            Intent launched = Shadows.shadowOf(activity).getNextStartedActivity();
+            assertEquals(ControlLabActivity.class.getName(), launched.getComponent().getClassName());
+        } finally { controller.pause().stop().destroy(); }
+    }
+
+    private static int dimension(ClockSecondsActivity activity, int dp) {
+        return Math.round(dp * activity.getResources().getDisplayMetrics().density);
     }
 
     private static <T extends TextView> T find(View root, Class<T> type, String text) {

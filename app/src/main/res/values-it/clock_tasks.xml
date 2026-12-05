@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Task terminology adapted from ClockSeconds 1.3.2 © kelebao (MIT). -->
+<resources>
+    <string name="lab_task_title">Attività</string>
+    <string name="lab_task_add">Aggiungi attività</string>
+    <string name="lab_task_empty">Nessuna attività</string>
+    <string name="lab_task_limit">Puoi salvare fino a %1$d attività.</string>
+    <string name="lab_task_unnamed">Attività %1$d</string>
+    <string name="lab_task_finished">Completata</string>
+    <string name="lab_task_edit">Modifica</string>
+    <string name="lab_task_edit_named">Modifica %1$s</string>
+    <string name="lab_task_hourly">Ogni ora</string>
+    <string name="lab_task_daily">Ogni giorno</string>
+    <string name="lab_task_weekly">Ogni settimana</string>
+    <string name="lab_task_once">Una volta</string>
+    <string name="lab_task_summary_daily">Ogni giorno alle %1$s</string>
+    <string name="lab_task_summary_weekly">Ogni %1$s alle %2$s</string>
+    <string name="lab_task_summary_once">%1$s alle %2$s</string>
+    <string name="lab_task_advance_value">%1$d min prima</string>
+    <string name="lab_task_duration_value">%1$d min</string>
+    <string name="lab_task_name">Nome attività</string>
+    <string name="lab_task_repeat">Attivazione</string>
+    <string name="lab_task_date">Data</string>
+    <string name="lab_task_weekday">Giorno della settimana</string>
+    <string name="lab_task_time">Ora</string>
+    <string name="lab_task_action">Azione</string>
+    <string name="lab_task_show">Attiva i secondi</string>
+    <string name="lab_task_hide">Nascondi i secondi</string>
+    <string name="lab_task_temporary_palette">Usa la tavolozza durante l’attività</string>
+    <string name="lab_task_change_palette">Cambia tavolozza</string>
+    <string name="lab_task_system_theme">Tema di sistema</string>
+    <string name="lab_task_theme_keep">Mantieni il tema di sistema attuale</string>
+    <string name="lab_task_theme_light">Attiva il tema di sistema chiaro</string>
+    <string name="lab_task_theme_dark">Attiva il tema di sistema scuro</string>
+    <string name="lab_task_advance">Inizia prima</string>
+    <string name="lab_task_duration">Durata</string>
+    <string name="lab_task_save">Salva</string>
+    <string name="lab_task_delete">Elimina attività</string>
+    <string name="lab_task_palette_required">Aggiungi almeno una tavolozza.</string>
+    <string name="lab_task_future_required">Scegli una data e un’ora future.</string>
+    <string name="lab_task_palette_description">I colori si alternano in quest’ordine a ogni esecuzione.</string>
+    <string name="lab_task_up">Sposta in alto</string>
+    <string name="lab_task_remove">Rimuovi</string>
+    <string name="lab_task_choose_palette">Aggiungi tavolozza salvata</string>
+    <string name="lab_task_create_palette">Personalizza tavolozza</string>
+    <string name="lab_task_confirm_delete">Eliminare questa attività pianificata?</string>
+    <string name="lab_task_save_failed">Impossibile salvare le attività pianificate.</string>
+    <string name="lab_task_range">Inserisci un numero da %1$d a %2$d.</string>
+</resources>

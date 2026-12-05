@@ -27,6 +27,7 @@ import org.robolectric.annotation.LooperMode;
 import org.robolectric.shadows.ShadowBinder;
 
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.List;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 35)
@@ -40,6 +41,8 @@ public class ControlLabConfigTest {
         context = RuntimeEnvironment.getApplication();
         context.createDeviceProtectedStorageContext()
                 .getSharedPreferences("fold8_control_lab", 0).edit().clear().commit();
+        context.createDeviceProtectedStorageContext()
+                .getSharedPreferences("clock_seconds_features", 0).edit().clear().commit();
         controller = Robolectric.buildContentProvider(ClockSettingsProvider.class)
                 .create(ClockConfig.AUTHORITY);
         provider = controller.get();
@@ -121,6 +124,70 @@ public class ControlLabConfigTest {
             fail("A user-installed package cannot impersonate system-installed SystemUI");
         } catch (SecurityException expected) { }
         assertSameConfig(c, ClockConfig.loadLocal(context));
+    }
+
+    @Test public void newSettingsSurviveProviderReadAndHideTaskDetailsFromOtherApps() {
+        assertTrue(ClockExtras.saveControls(context, 2, false, "com.android.systemui:id/header_time"));
+        assertTrue(ClockExtras.saveShadeFollow(context, true));
+        assertTrue(ClockExtras.saveSuffix(context, 2));
+        ClockSchedule.Task task = new ClockSchedule.Task();
+        task.name = "Private appointment";
+        assertTrue(ClockExtras.saveTasks(context, ClockSchedule.encode(List.of(task))));
+        installSystemUi(12_999, true);
+        ShadowBinder.setCallingUid(12_999);
+        ClockConfig trusted = ClockConfig.loadRemote(context);
+        assertEquals(2, trusted.statusGesture);
+        assertFalse(trusted.networkPreview);
+        assertTrue(trusted.shadeFollows);
+        assertEquals(2, trusted.timeSuffix);
+        assertEquals("header_time", trusted.clockName);
+        assertTrue(trusted.tasks.contains("Private appointment"));
+        ShadowBinder.setCallingUid(23_456);
+        ClockConfig anonymous = ClockConfig.loadRemote(context);
+        assertEquals("", anonymous.tasks);
+        assertEquals("", anonymous.clockName);
+        assertTrue(anonymous.seconds);
+    }
+
+    @Test public void activeTaskBlocksStatusGesturesWithoutChangingSavedBase() {
+        assertTrue(ClockConfig.setStatusSeconds(context, false));
+        ClockSchedule.Task task = new ClockSchedule.Task();
+        task.repeat = ClockSchedule.Repeat.ONCE;
+        task.action = ClockSchedule.Action.SHOW;
+        task.onceAt = System.currentTimeMillis() - 10_000;
+        task.duration = 2;
+        assertTrue(ClockExtras.saveTasks(context, ClockSchedule.encode(List.of(task))));
+        installSystemUi(12_999, true);
+        ShadowBinder.setCallingUid(12_999);
+        assertNull(ClockConfig.toggleStatusRemote(context));
+        assertFalse(ClockConfig.loadLocal(context).seconds);
+        assertTrue(ClockExtras.saveTasks(context, "[]"));
+        assertEquals(Boolean.TRUE, ClockConfig.toggleStatusRemote(context));
+    }
+
+    @Test public void detectionAndPrivilegedRequestsAreBoundToTheCurrentToken() {
+        long oldRequest = ClockExtras.loadLocal(context).detectionRequest;
+        assertTrue(ClockExtras.requestDetection(context));
+        long newRequest = ClockExtras.loadLocal(context).detectionRequest;
+        long sync = ClockExtras.requestAutoTime(context);
+        long theme = ClockExtras.requestTheme(context, true);
+        ShadowBinder.setCallingUid(23_456);
+        assertThrows(SecurityException.class,
+                () -> ClockExtras.reportRemote(context, "clock", newRequest));
+        assertEquals(0, ClockConfig.loadRemote(context).autoTimeRequest);
+        installSystemUi(12_999, true);
+        ShadowBinder.setCallingUid(12_999);
+        assertFalse(ClockExtras.reportRemote(context, "clock", oldRequest));
+        assertTrue(ClockExtras.reportRemote(context, "clock", newRequest));
+        assertEquals("clock", ClockExtras.detectedName(context));
+        assertEquals(sync, ClockConfig.loadRemote(context).autoTimeRequest);
+        assertTrue(ClockConfig.loadRemote(context).themeDark);
+        ClockExtras.reportRemoteTimeSync(context, sync + 1, true);
+        assertEquals(0, ClockExtras.autoTimeResult(context, sync));
+        ClockExtras.reportRemoteTimeSync(context, sync, true);
+        ClockExtras.reportRemoteTheme(context, theme, false);
+        assertEquals(1, ClockExtras.autoTimeResult(context, sync));
+        assertEquals(-1, ClockExtras.themeResult(context, theme));
     }
 
     @Test public void savingAndGestureWritesNotifyObservers() {

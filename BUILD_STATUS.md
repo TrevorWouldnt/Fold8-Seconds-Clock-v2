@@ -1,4 +1,41 @@
-# Fold8 Control Lab v1.8 validation
+# Fold8 Control Lab validation
+
+## v19 Clock Seconds build
+
+The starting APK supplied for this update reports package `com.fold8.secondsclock`,
+version code `18`, version name `1.8`, and certificate SHA-256
+`619620638046dda1c81bbdeeca27481443c7f6b0918d782578025c31a031b6bf`.
+The v19 source is based on `codex/control-lab-v18` at
+`10b2ee24d04db43bc847c3065908e3ab23239044`.
+
+Local validation command from the repository root:
+
+```sh
+python /workspace/toolchains/run-gradle.py :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleRelease
+```
+
+The runner uses Gradle 8.11.1 with `--no-daemon --max-workers=4 --console=plain`.
+The run completed successfully in 51 seconds. All **80 Android tests** passed
+with no failures, errors, or skips. Lint completed with zero errors and 35
+warnings. Both APK builds and the two source contracts passed.
+The generated APKs are `app/build/outputs/apk/debug/app-debug.apk` and
+`app/build/outputs/apk/release/app-release-unsigned.apk`.
+
+The Android suite covers clock startup and recovery, gesture conflicts, palette
+rendering and presets, schedule boundaries and rotation, provider access, and
+the launcher dashboard at 320dp and 760dp. Native rendering tests compare the
+title's pixels before and during the tap animation and after it settles.
+
+The v19 debug APK has SHA-256
+`3b9f678eda19dd4b29137129186f95143df5578bdda337c9f46fd45fc37875b8`.
+Its v2 signature, legacy Xposed entry, and absence of bundled Xposed stubs
+were verified. All 27 signer and archive-preparation regression tests passed.
+The real Android SDK signer test rejected a mismatched key and separately
+verified an update signed by a disposable matching test key.
+
+No Fold8 or Vector runtime was connected for this build. The original signing
+key stays on the phone. The archive's signing helper checks that certificate
+before producing an in-place update.
 
 ## Current v18 status
 

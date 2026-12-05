@@ -1,27 +1,51 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    android:versionCode="18"
-    android:versionName="1.8">
+    android:versionCode="19"
+    android:versionName="1.9">
     <queries><package android:name="com.android.systemui" /></queries>
     <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="35" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.INTERNET" />
     <application android:label="Fold8 Control Lab"
         android:allowBackup="false"
         android:theme="@android:style/Theme.Material.NoActionBar">
         <meta-data android:name="xposedmodule" android:value="true" />
-        <meta-data android:name="xposeddescription" android:value="Fold8 Control Lab v1.8: hook startup recovery, bubbles, shade seconds, and window gestures" />
+        <meta-data android:name="xposeddescription" android:value="Fold8 Control Lab with Clock Seconds controls, colors, tasks, and network time" />
         <meta-data android:name="xposedscope" android:resource="@array/xposed_scope" />
         <meta-data android:name="xposedminversion" android:value="82" />
 
         <activity android:name="com.fold8.secondsclock.ControlLabActivity"
-            android:exported="true" android:label="Fold8 Control Lab">
+            android:exported="true" android:label="Fold8 Control Lab" />
+
+        <activity android:name=".ClockSecondsActivity" android:exported="true"
+            android:label="@string/clock_seconds_title">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.INFO" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="de.robv.android.xposed.category.MODULE_SETTINGS" />
+            </intent-filter>
+        </activity>
+
+        <activity-alias android:name=".Launcher" android:targetActivity=".ClockSecondsActivity"
+            android:enabled="true" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-        </activity>
+        </activity-alias>
 
         <activity android:name="com.fold8.secondsclock.LabHubActivity"
             android:exported="false" android:label="Fold8 Control Center" />
+
+        <service android:name=".ClockSecondsTile" android:exported="true"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
+            android:icon="@drawable/ic_clock_seconds_tile" android:label="@string/clock_seconds_tile_label">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
 
         <provider android:name="com.fold8.secondsclock.ClockSettingsProvider"
             android:authorities="com.fold8.secondsclock.settings"

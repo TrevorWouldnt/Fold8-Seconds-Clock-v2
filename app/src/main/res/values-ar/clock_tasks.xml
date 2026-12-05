@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Task terminology adapted from ClockSeconds 1.3.2 © kelebao (MIT). -->
+<resources>
+    <string name="lab_task_title">المهام</string>
+    <string name="lab_task_add">إضافة مهمة</string>
+    <string name="lab_task_empty">لا مهام</string>
+    <string name="lab_task_limit">يمكن حفظ ما يصل إلى %1$d مهمة.</string>
+    <string name="lab_task_unnamed">المهمة %1$d</string>
+    <string name="lab_task_finished">مكتملة</string>
+    <string name="lab_task_edit">تعديل</string>
+    <string name="lab_task_edit_named">تعديل %1$s</string>
+    <string name="lab_task_hourly">كل ساعة</string>
+    <string name="lab_task_daily">يوميًا</string>
+    <string name="lab_task_weekly">أسبوعيًا</string>
+    <string name="lab_task_once">مرة واحدة</string>
+    <string name="lab_task_summary_daily">يوميًا في %1$s</string>
+    <string name="lab_task_summary_weekly">كل أسبوع يوم %1$s في %2$s</string>
+    <string name="lab_task_summary_once">%1$s في %2$s</string>
+    <string name="lab_task_advance_value">قبل %1$d دقيقة</string>
+    <string name="lab_task_duration_value">%1$d دقيقة</string>
+    <string name="lab_task_name">اسم المهمة</string>
+    <string name="lab_task_repeat">المشغّل</string>
+    <string name="lab_task_date">التاريخ</string>
+    <string name="lab_task_weekday">يوم الأسبوع</string>
+    <string name="lab_task_time">الوقت</string>
+    <string name="lab_task_action">الإجراء</string>
+    <string name="lab_task_show">تشغيل الثانية</string>
+    <string name="lab_task_hide">إيقاف عرض الثواني</string>
+    <string name="lab_task_temporary_palette">استخدام الألوان أثناء المهمة</string>
+    <string name="lab_task_change_palette">تبديل الألوان</string>
+    <string name="lab_task_system_theme">مظهر النظام</string>
+    <string name="lab_task_theme_keep">الإبقاء على مظهر النظام الحالي</string>
+    <string name="lab_task_theme_light">تفعيل مظهر النظام الفاتح</string>
+    <string name="lab_task_theme_dark">تفعيل مظهر النظام الداكن</string>
+    <string name="lab_task_advance">ابدأ مبكرًا</string>
+    <string name="lab_task_duration">المدة</string>
+    <string name="lab_task_save">حفظ</string>
+    <string name="lab_task_delete">حذف المهمة</string>
+    <string name="lab_task_palette_required">أضف مجموعة ألوان واحدة على الأقل.</string>
+    <string name="lab_task_future_required">اختر تاريخًا ووقتًا في المستقبل.</string>
+    <string name="lab_task_palette_description">تتناوب الألوان بهذا الترتيب عند كل تشغيل للمهمة.</string>
+    <string name="lab_task_up">نقل لأعلى</string>
+    <string name="lab_task_remove">إزالة</string>
+    <string name="lab_task_choose_palette">إضافة ألوان محفوظة</string>
+    <string name="lab_task_create_palette">تخصيص الألوان</string>
+    <string name="lab_task_confirm_delete">هل تريد حذف هذه المهمة المجدولة؟</string>
+    <string name="lab_task_save_failed">تعذّر حفظ المهام المجدولة.</string>
+    <string name="lab_task_range">أدخل رقمًا من %1$d إلى %2$d.</string>
+</resources>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="network_clock_title">وقت الشبكة</string>
+    <string name="network_clock_local">وقت الجهاز: %1$s</string>
+    <string name="network_clock_network">وقت الشبكة: %1$s</string>
+    <string name="network_clock_difference">فرق توقيت الجهاز: %1$+d ث</string>
+    <string name="network_clock_checking">جارٍ التحقق من وقت الشبكة…</string>
+    <string name="network_clock_unavailable">وقت الشبكة غير متاح</string>
+    <string name="network_clock_refresh">تحديث وقت الشبكة</string>
+    <string name="network_clock_sync">مزامنة وقت الجهاز</string>
+    <string name="network_clock_sync_enabled">ضبط التاريخ والوقت تلقائيًا مفعّل</string>
+    <string name="network_clock_sync_unavailable">إعدادات التاريخ والوقت غير متاحة</string>
+    <string name="network_clock_hint">اضغط مطولًا على ساعة شريط الحالة لفتح معاينة قابلة للتحريك.</string>
+    <string name="network_clock_close">إغلاق معاينة الوقت</string>
+    <string name="network_clock_resize">تغيير حجم معاينة الوقت</string>
+    <string name="network_clock_preview_local">الوقت المحلي</string>
+</resources>

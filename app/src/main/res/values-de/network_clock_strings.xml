@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="network_clock_title">Netzwerkzeit</string>
+    <string name="network_clock_local">Gerätezeit: %1$s</string>
+    <string name="network_clock_network">Netzwerkzeit: %1$s</string>
+    <string name="network_clock_difference">Zeitabweichung des Geräts: %1$+d s</string>
+    <string name="network_clock_checking">Netzwerkzeit wird geprüft…</string>
+    <string name="network_clock_unavailable">Netzwerkzeit nicht verfügbar</string>
+    <string name="network_clock_refresh">Netzwerkzeit aktualisieren</string>
+    <string name="network_clock_sync">Gerätezeit synchronisieren</string>
+    <string name="network_clock_sync_enabled">Automatisches Datum und automatische Uhrzeit sind aktiviert</string>
+    <string name="network_clock_sync_unavailable">Datums- und Zeiteinstellungen sind nicht verfügbar</string>
+    <string name="network_clock_hint">Halte die Uhr in der Statusleiste gedrückt, um eine verschiebbare Vorschau zu öffnen.</string>
+    <string name="network_clock_close">Zeitvorschau schließen</string>
+    <string name="network_clock_resize">Größe der Zeitvorschau ändern</string>
+    <string name="network_clock_preview_local">Ortszeit</string>
+</resources>

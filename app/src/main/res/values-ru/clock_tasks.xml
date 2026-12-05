@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Task terminology adapted from ClockSeconds 1.3.2 © kelebao (MIT). -->
+<resources>
+    <string name="lab_task_title">Задачи</string>
+    <string name="lab_task_add">Добавить задачу</string>
+    <string name="lab_task_empty">Нет задач</string>
+    <string name="lab_task_limit">Можно сохранить до %1$d задач.</string>
+    <string name="lab_task_unnamed">Задача %1$d</string>
+    <string name="lab_task_finished">Завершено</string>
+    <string name="lab_task_edit">Изменить</string>
+    <string name="lab_task_edit_named">Изменить %1$s</string>
+    <string name="lab_task_hourly">Каждый час</string>
+    <string name="lab_task_daily">Ежедневно</string>
+    <string name="lab_task_weekly">Еженедельно</string>
+    <string name="lab_task_once">Один раз</string>
+    <string name="lab_task_summary_daily">Ежедневно в %1$s</string>
+    <string name="lab_task_summary_weekly">Каждую неделю: %1$s в %2$s</string>
+    <string name="lab_task_summary_once">%1$s в %2$s</string>
+    <string name="lab_task_advance_value">за %1$d мин до</string>
+    <string name="lab_task_duration_value">%1$d мин</string>
+    <string name="lab_task_name">Название задачи</string>
+    <string name="lab_task_repeat">Срабатывание</string>
+    <string name="lab_task_date">Дата</string>
+    <string name="lab_task_weekday">День недели</string>
+    <string name="lab_task_time">Время</string>
+    <string name="lab_task_action">Действие</string>
+    <string name="lab_task_show">Включить секунды</string>
+    <string name="lab_task_hide">Скрыть секунды</string>
+    <string name="lab_task_temporary_palette">Использовать палитру во время задачи</string>
+    <string name="lab_task_change_palette">Сменить палитру</string>
+    <string name="lab_task_system_theme">Тема системы</string>
+    <string name="lab_task_theme_keep">Сохранить текущую тему системы</string>
+    <string name="lab_task_theme_light">Включить светлую тему системы</string>
+    <string name="lab_task_theme_dark">Включить тёмную тему системы</string>
+    <string name="lab_task_advance">Начать раньше</string>
+    <string name="lab_task_duration">Длительность</string>
+    <string name="lab_task_save">Сохранить</string>
+    <string name="lab_task_delete">Удалить задачу</string>
+    <string name="lab_task_palette_required">Добавьте хотя бы одну палитру.</string>
+    <string name="lab_task_future_required">Выберите будущую дату и время.</string>
+    <string name="lab_task_palette_description">Цвета чередуются в этом порядке при каждом запуске задачи.</string>
+    <string name="lab_task_up">Переместить вверх</string>
+    <string name="lab_task_remove">Убрать</string>
+    <string name="lab_task_choose_palette">Добавить сохранённую палитру</string>
+    <string name="lab_task_create_palette">Настроить палитру</string>
+    <string name="lab_task_confirm_delete">Удалить эту запланированную задачу?</string>
+    <string name="lab_task_save_failed">Не удалось сохранить запланированные задачи.</string>
+    <string name="lab_task_range">Введите число от %1$d до %2$d.</string>
+</resources>

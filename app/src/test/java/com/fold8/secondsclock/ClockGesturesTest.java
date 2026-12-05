@@ -37,6 +37,8 @@ public class ClockGesturesTest {
     private ClockConfig config;
     private AtomicInteger bubbleToggles;
     private AtomicInteger shadeToggles;
+    private final AtomicInteger statusToggles = new AtomicInteger();
+    private final AtomicInteger previews = new AtomicInteger();
     private long downTime;
 
     @Before public void setUp() {
@@ -229,6 +231,80 @@ public class ClockGesturesTest {
         pair(status);
         assertEquals(0, bubbleToggles.get());
         assertFalse(ClockGestures.deferClick(status));
+    }
+
+    @Test public void singleTapTogglesOncePerReleaseWhenBubbleGestureIsOff() {
+        features(1, true, false);
+        TextView status = clock(0, false);
+        pair(status);
+        assertEquals(2, statusToggles.get());
+        assertEquals(0, previews.get());
+        assertEquals(0, bubbleToggles.get());
+    }
+
+    @Test public void singleTapWaitsForBubbleGestureBeforeToggling() {
+        features(1, true, true);
+        TextView status = clock(0, false);
+        tap(status);
+        assertEquals(0, statusToggles.get());
+        waitMillis(400);
+        assertEquals(1, statusToggles.get());
+        pair(status);
+        waitMillis(400);
+        assertEquals(1, statusToggles.get());
+        assertEquals(1, bubbleToggles.get());
+    }
+
+    @Test public void otherDoubleTapTakesPrecedenceOnlyWhenEnabled() {
+        features(2, true, false);
+        TextView status = clock(0, false);
+        pair(status);
+        assertEquals(1, statusToggles.get());
+        features(2, true, true);
+        pair(status);
+        assertEquals(1, statusToggles.get());
+        assertEquals(1, bubbleToggles.get());
+    }
+
+    @Test public void longPressOpensNetworkPreviewBeforeReleaseWithoutToggling() {
+        features(1, true, false);
+        TextView status = clock(0, false);
+        point(status, MotionEvent.ACTION_DOWN, 10, 10, true);
+        waitMillis(700);
+        assertEquals(1, previews.get());
+        point(status, MotionEvent.ACTION_UP, 10, 10, true);
+        waitMillis(500);
+        assertEquals(1, previews.get());
+        assertEquals(0, statusToggles.get());
+    }
+
+    @Test public void swipeCancelAndDetachStopPendingNetworkPreview() {
+        features(1, true, false);
+        TextView status = clock(0, false);
+        point(status, MotionEvent.ACTION_DOWN, 10, 10, false);
+        point(status, MotionEvent.ACTION_MOVE, 100, 10, false);
+        point(status, MotionEvent.ACTION_MOVE, 10, 10, false);
+        waitMillis(700);
+        point(status, MotionEvent.ACTION_UP, 10, 10, false);
+        point(status, MotionEvent.ACTION_DOWN, 10, 10, false);
+        point(status, MotionEvent.ACTION_CANCEL, 10, 10, false);
+        waitMillis(700);
+        point(status, MotionEvent.ACTION_DOWN, 10, 10, false);
+        parent.removeView(status);
+        waitMillis(700);
+        assertEquals(0, previews.get());
+        assertEquals(0, statusToggles.get());
+    }
+
+    private void features(int gesture, boolean preview, boolean bubble) {
+        config.statusGesture = gesture;
+        config.networkPreview = preview;
+        config.doubleTapBubble = bubble;
+        ClockGestures.updateConfig(config);
+        ClockGestures.initializeFeatures(new ClockGestures.FeatureCallback() {
+            @Override public void onSeconds(TextView clock) { statusToggles.incrementAndGet(); }
+            @Override public void onPreview(TextView clock) { previews.incrementAndGet(); }
+        });
     }
 
     private TextView clock(int top, boolean shade) {

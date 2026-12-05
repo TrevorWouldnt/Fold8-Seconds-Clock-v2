@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Mapped translations from ClockSeconds v1.3.2 © kelebao (MIT). -->
+    <string name="clock_seconds_title">Clock Seconds</string>
+    <string name="clock_seconds_tile_label">Show Seconds</string>
+    <string name="clock_seconds_gesture">Toggle seconds gesture</string>
+    <string name="clock_seconds_general">General</string>
+    <string name="clock_seconds_automatic_updates">Check for updates automatically</string>
+    <string name="clock_seconds_check_updates">Check for updates</string>
+    <string name="clock_seconds_update_open">Get update</string>
+    <string name="clock_seconds_about">About module</string>
+    <string name="clock_seconds_version">Version: %1$s (%2$d)</string>
+    <string name="clock_seconds_source">GitHub</string>
+    <string name="clock_seconds_credits">Open-source licenses</string>
+    <string name="clock_seconds_checking">Checking for updates…</string>
+    <string name="clock_seconds_up_to_date">You are on the latest version</string>
+    <string name="clock_seconds_update_failed">Update check failed. Check your network and try again</string>
+    <string name="clock_seconds_update_available">New version available</string>
+    <string name="clock_seconds_update_message">New version %1$s found (current: %2$s). Go to the update page?</string>
+    <string name="clock_seconds_update_later">Later</string>
+    <string name="clock_seconds_single_tap">Tap time</string>
+    <string name="clock_seconds_double_tap">Double tap time</string>
+    <string name="clock_seconds_resource">Status-bar time name</string>
+    <string name="clock_seconds_apply">Apply</string>
+    <string name="clock_seconds_detect">Auto detect</string>
+    <string name="clock_seconds_detecting">Detecting status-bar time…</string>
+    <string name="clock_seconds_detected">Detected: %1$s</string>
+    <string name="clock_seconds_detection_failed">Status-bar time not found. Try manual entry or restart and retry.</string>
+    <string name="clock_seconds_resource_current">Current: %1$s</string>
+    <string name="clock_seconds_resource_builtin">built-in</string>
+    <string name="clock_seconds_manual">Or enter the time widget’s resource name manually</string>
+    <string name="clock_seconds_launcher">Show launcher icon</string>
+    <string name="clock_seconds_guide">Usage guide</string>
+    <string name="clock_seconds_colors">Digit colors</string>
+    <string name="clock_seconds_tasks">Tasks</string>
+    <string name="clock_seconds_task_override">Running: seconds are controlled by Tasks</string>
+    <string name="clock_seconds_save_failed">Couldn\'t save — please try again</string>
+    <string name="clock_seconds_suffix">Time suffix</string>
+    <string name="clock_seconds_weekday">Weekday</string>
+    <string name="clock_seconds_day_period">Time of day</string>
+    <string name="clock_seconds_periods">Night,Early morning,Morning,Noon,Afternoon,Evening,Late night</string>
+    <string name="clock_seconds_shade">Shade clock seconds</string>
+    <string name="clock_seconds_shade_follows">Follows the status bar clock exactly</string>
+    <string name="clock_seconds_off">Off</string>
+    <string name="clock_seconds_preview">Open network clock on long press</string>
+    <string name="clock_seconds_shade_color">Color the shade clock</string>
+    <string name="clock_seconds_keep_color">Restore colors after system text updates</string>
+    <string name="clock_seconds_network">Network time</string>
+    <string name="clock_seconds_tile_scheduled">Scheduled</string>
+    <string name="clock_seconds_delayed_tap">Single tap waits for the bubble double-tap to finish.</string>
+    <string name="clock_seconds_bubble_priority">The bubble uses double tap. Turn off its gesture in Clock Studio to use double tap for seconds.</string>
+    <string name="clock_seconds_launcher_hidden">Launcher icon hidden. Open Control Lab from your module manager.</string>
+    <string name="clock_seconds_bad_resource">Use a resource name such as clock.</string>
+    <string name="clock_seconds_no_release">No Fold8 Control Lab release has been published on GitHub yet.</string>
+    <string name="clock_seconds_no_browser">No browser is available.</string>
+    <string name="clock_seconds_builds" translatable="false">GitHub Actions</string>
+    <string name="clock_seconds_labeled_value" translatable="false">%1$s · %2$s</string>
+    <string name="clock_seconds_manual_hint" translatable="false">clock</string>
+    <string name="clock_seconds_credits_body" translatable="false">Clock Seconds © kelebao · MIT\nXposed API · Apache License 2.0</string>
+    <string name="clock_seconds_no_detection">Waiting for SystemUI to report a clock. Use Auto Detect to check.</string>
+    <string name="clock_seconds_connection">SystemUI connection</string>
+    <string name="clock_seconds_control_lab">Open Fold8 Control Lab</string>
+    <string name="clock_seconds_customization_disabled">Clock customization is off</string>
+</resources>

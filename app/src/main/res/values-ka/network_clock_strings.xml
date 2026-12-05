@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="network_clock_title">ქსელის დრო</string>
+    <string name="network_clock_local">მოწყობილობის დრო: %1$s</string>
+    <string name="network_clock_network">ქსელის დრო: %1$s</string>
+    <string name="network_clock_difference">მოწყობილობის დროის სხვაობა: %1$+d წმ</string>
+    <string name="network_clock_checking">ქსელის დრო მოწმდება…</string>
+    <string name="network_clock_unavailable">ქსელის დრო მიუწვდომელია</string>
+    <string name="network_clock_refresh">ქსელის დროის განახლება</string>
+    <string name="network_clock_sync">მოწყობილობის დროის სინქრონიზაცია</string>
+    <string name="network_clock_sync_enabled">თარიღისა და დროის ავტომატური დაყენება ჩართულია</string>
+    <string name="network_clock_sync_unavailable">თარიღისა და დროის პარამეტრები მიუწვდომელია</string>
+    <string name="network_clock_hint">ხანგრძლივად დააჭირეთ სტატუსის ზოლის საათს გადაადგილებადი წინასწარი ხედის გასახსნელად.</string>
+    <string name="network_clock_close">დროის წინასწარი ხედის დახურვა</string>
+    <string name="network_clock_resize">დროის წინასწარი ხედის ზომის შეცვლა</string>
+    <string name="network_clock_preview_local">ადგილობრივი დრო</string>
+</resources>

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Task terminology adapted from ClockSeconds 1.3.2 © kelebao (MIT). -->
+<resources>
+    <string name="lab_task_title">Aufgaben</string>
+    <string name="lab_task_add">Aufgabe hinzufügen</string>
+    <string name="lab_task_empty">Keine Aufgaben</string>
+    <string name="lab_task_limit">Du kannst bis zu %1$d Aufgaben speichern.</string>
+    <string name="lab_task_unnamed">Aufgabe %1$d</string>
+    <string name="lab_task_finished">Abgeschlossen</string>
+    <string name="lab_task_edit">Bearbeiten</string>
+    <string name="lab_task_edit_named">%1$s bearbeiten</string>
+    <string name="lab_task_hourly">Stündlich</string>
+    <string name="lab_task_daily">Täglich</string>
+    <string name="lab_task_weekly">Wöchentlich</string>
+    <string name="lab_task_once">Einmalig</string>
+    <string name="lab_task_summary_daily">Täglich um %1$s</string>
+    <string name="lab_task_summary_weekly">Jeden %1$s um %2$s</string>
+    <string name="lab_task_summary_once">%1$s um %2$s</string>
+    <string name="lab_task_advance_value">%1$d Min. früher</string>
+    <string name="lab_task_duration_value">%1$d Min.</string>
+    <string name="lab_task_name">Aufgabenname</string>
+    <string name="lab_task_repeat">Auslöser</string>
+    <string name="lab_task_date">Datum</string>
+    <string name="lab_task_weekday">Wochentag</string>
+    <string name="lab_task_time">Uhrzeit</string>
+    <string name="lab_task_action">Aktion</string>
+    <string name="lab_task_show">Sekunden einschalten</string>
+    <string name="lab_task_hide">Sekunden ausblenden</string>
+    <string name="lab_task_temporary_palette">Farbpalette während der Aufgabe verwenden</string>
+    <string name="lab_task_change_palette">Farbpalette wechseln</string>
+    <string name="lab_task_system_theme">Systemdesign</string>
+    <string name="lab_task_theme_keep">Aktuelles Systemdesign beibehalten</string>
+    <string name="lab_task_theme_light">Helles Systemdesign aktivieren</string>
+    <string name="lab_task_theme_dark">Dunkles Systemdesign aktivieren</string>
+    <string name="lab_task_advance">Früher starten</string>
+    <string name="lab_task_duration">Dauer</string>
+    <string name="lab_task_save">Speichern</string>
+    <string name="lab_task_delete">Aufgabe löschen</string>
+    <string name="lab_task_palette_required">Füge mindestens eine Farbpalette hinzu.</string>
+    <string name="lab_task_future_required">Wähle ein Datum und eine Uhrzeit in der Zukunft.</string>
+    <string name="lab_task_palette_description">Die Farben wechseln bei jeder Ausführung in dieser Reihenfolge.</string>
+    <string name="lab_task_up">Nach oben</string>
+    <string name="lab_task_remove">Entfernen</string>
+    <string name="lab_task_choose_palette">Gespeicherte Palette hinzufügen</string>
+    <string name="lab_task_create_palette">Farbpalette anpassen</string>
+    <string name="lab_task_confirm_delete">Diese geplante Aufgabe löschen?</string>
+    <string name="lab_task_save_failed">Geplante Aufgaben konnten nicht gespeichert werden.</string>
+    <string name="lab_task_range">Gib eine Zahl zwischen %1$d und %2$d ein.</string>
+</resources>

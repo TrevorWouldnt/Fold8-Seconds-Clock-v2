@@ -29,6 +29,10 @@ import de.robv.android.xposed.XposedBridge;
  */
 final class ClockGestures {
     interface ToggleCallback { void onToggle(TextView clock, boolean shade); }
+    interface FeatureCallback {
+        void onSeconds(TextView clock);
+        void onPreview(TextView clock);
+    }
 
     private static final Map<TextView, Target> TARGETS = new WeakHashMap<>();
     private static final Map<View, Window> WINDOWS = new WeakHashMap<>();
@@ -36,6 +40,7 @@ final class ClockGestures {
     private static final Set<Method> CLICK_HOOKS = new HashSet<>();
     private static ClockConfig config = ClockConfig.safeFallback();
     private static ToggleCallback callback;
+    private static FeatureCallback features;
     private static boolean replayingClick;
     private static boolean nativeHooksEnabled = true;
     private static boolean reportedDispatchFailure;
@@ -48,14 +53,24 @@ final class ClockGestures {
         callback = value;
     }
 
+    static void initializeFeatures(FeatureCallback value) {
+        if (!onMain()) { MainThread.post(null, () -> initializeFeatures(value)); return; }
+        features = value;
+    }
+
     static void updateConfig(ClockConfig value) {
         if (value == null) return;
         if (!onMain()) { MainThread.post(null, () -> updateConfig(value)); return; }
         boolean changed = config.enabled != value.enabled
                 || config.doubleTapBubble != value.doubleTapBubble
-                || config.doubleTapShade != value.doubleTapShade;
+                || config.doubleTapShade != value.doubleTapShade
+                || config.statusGesture != value.statusGesture
+                || config.networkPreview != value.networkPreview;
         config = value.copy(); // ClockConfig is mutable; retain a stable gesture snapshot.
-        if (changed) for (Window window : WINDOWS.values()) window.taps.reset();
+        if (changed) {
+            for (Window window : WINDOWS.values()) resetGesture(window);
+            for (Target target : TARGETS.values()) cancelSeconds(target);
+        }
     }
 
     static void watch(TextView clock, boolean shade) {
@@ -83,9 +98,10 @@ final class ClockGestures {
         if (target == null) return;
         clock.removeOnAttachStateChangeListener(target);
         cancelPendingClick(target);
+        cancelSeconds(target);
         View root = target.root == null ? null : target.root.get();
         Window window = root == null ? null : WINDOWS.get(root);
-        if (window != null) window.taps.reset();
+        if (window != null) resetGesture(window);
         prune(root);
     }
 
@@ -154,31 +170,51 @@ final class ClockGestures {
     }
 
     static void onTouch(View root, MotionEvent event) {
-        if (!onMain() || callback == null || !config.enabled) return;
+        if (!onMain() || (callback == null && features == null) || !config.enabled) return;
         Window window = WINDOWS.get(root);
         if (window == null) return;
         try {
             if (window.duplicate(event)) return;
             Target target = hit(root, event.getRawX(), event.getRawY());
             if (target != null && !armed(target)) target = null;
-            if (target != null && event.getActionMasked() == MotionEvent.ACTION_DOWN) {
-                target.suppressClickUntil = 0; // Do not swallow an unrelated third tap.
+            int action = event.getActionMasked();
+            if (action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_CANCEL) {
+                window.previewed = null;
+                if (action == MotionEvent.ACTION_DOWN && target != null) target.suppressClickUntil = 0;
             }
-            boolean doubleTap = window.taps.onEvent(event.getActionMasked(), event.getRawX(),
+            boolean doubleTap = window.taps.onEvent(action, event.getRawX(),
                     event.getRawY(), event.getEventTime(), target, event.getPointerCount());
-            if (!doubleTap || target == null) return;
-            TextView clock = target.view.get();
-            if (clock == null) return;
-            cancelPendingClick(target);
-            target.suppressClickUntil = SystemClock.uptimeMillis() + ViewConfiguration.getDoubleTapTimeout();
-            callback.onToggle(clock, target.shade);
-            if (config.gestureHaptic) clock.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
-            log(target.shade ? "shade seconds double tap" : "clock bubble double tap");
+            observeLongPress(window, target, event);
+            if (action != MotionEvent.ACTION_UP) return;
+            if (window.previewed != null) {
+                suppressClick(window.previewed);
+                window.previewed = null;
+                return;
+            }
+            if (target == null) return;
+            if (doubleTap && hasDoubleTap(target)) {
+                consumeDoubleTap(target);
+            } else if (secondsGesture(target) == 1
+                    && window.taps.getPendingFirstTapUpTime() == event.getEventTime()
+                    && window.taps.isPending(target, event.getEventTime())) {
+                if (target.pendingSeconds != null) {
+                    // Another short tap failed to pair with the previous one.
+                    cancelSeconds(target);
+                    invokeSeconds(target);
+                }
+                if (hasDoubleTap(target)) {
+                    scheduleSeconds(target, window, event.getEventTime());
+                } else {
+                    window.taps.reset();
+                    invokeSeconds(target);
+                }
+                suppressClick(target);
+            }
         } catch (Throwable error) { log("gesture event ignored after error: " + error); }
     }
 
     static boolean deferClick(TextView clock) {
-        if (!onMain() || replayingClick || callback == null) return false;
+        if (!onMain() || replayingClick) return false;
         Target target = TARGETS.get(clock);
         if (target == null || !armed(target)) return false;
         View root = target.root == null ? null : target.root.get();
@@ -186,6 +222,7 @@ final class ClockGestures {
         if (window == null) return false;
         long now = SystemClock.uptimeMillis();
         if (target.suppressClickUntil > now) return true;
+        if (!hasDoubleTap(target)) return false;
         if (!window.taps.isPending(target, now) && !window.taps.isSecondTapInProgress(target)) return false;
         if (target.pendingClick == null) {
             long deadline = window.taps.getPendingFirstTapUpTime()
@@ -213,7 +250,106 @@ final class ClockGestures {
     }
 
     private static boolean armed(Target target) {
-        return config.enabled && (target.shade ? config.doubleTapShade : config.doubleTapBubble);
+        return config.enabled && (hasDoubleTap(target) || secondsGesture(target) != 0
+                || hasPreview(target));
+    }
+
+    private static boolean hasDoubleTap(Target target) {
+        return hasOriginalDoubleTap(target) || secondsGesture(target) == 2;
+    }
+
+    private static boolean hasOriginalDoubleTap(Target target) {
+        return callback != null && (target.shade ? config.doubleTapShade : config.doubleTapBubble);
+    }
+
+    private static int secondsGesture(Target target) {
+        return target.shade || features == null ? 0 : config.statusGesture;
+    }
+
+    private static boolean hasPreview(Target target) {
+        return !target.shade && features != null && config.networkPreview;
+    }
+
+    private static void consumeDoubleTap(Target target) {
+        TextView clock = target.view.get();
+        if (clock == null) return;
+        cancelPendingClick(target);
+        cancelSeconds(target);
+        suppressClick(target);
+        if (hasOriginalDoubleTap(target)) {
+            callback.onToggle(clock, target.shade);
+            feedback(clock, HapticFeedbackConstants.CLOCK_TICK);
+            log(target.shade ? "shade seconds double tap" : "clock bubble double tap");
+        } else {
+            invokeSeconds(target);
+        }
+    }
+
+    private static void invokeSeconds(Target target) {
+        TextView clock = target.view.get();
+        if (clock == null || !visible(clock) || !config.enabled || secondsGesture(target) == 0) return;
+        try {
+            features.onSeconds(clock);
+            feedback(clock, HapticFeedbackConstants.CLOCK_TICK);
+        } catch (Throwable error) {
+            log("status seconds gesture failed: " + error);
+        }
+    }
+
+    private static void scheduleSeconds(Target target, Window window, long upTime) {
+        long deadline = upTime + ViewConfiguration.getDoubleTapTimeout()
+                + ViewConfiguration.getLongPressTimeout();
+        target.pendingSeconds = new Runnable() {
+            @Override public void run() {
+                long now = SystemClock.uptimeMillis();
+                window.taps.isPending(target, now);
+                if (now < deadline && window.taps.isSecondTapInProgress(target)) {
+                    MainThread.requireHandler().postDelayed(this, Math.min(50, deadline - now));
+                    return;
+                }
+                target.pendingSeconds = null;
+                invokeSeconds(target);
+            }
+        };
+        MainThread.requireHandler().postAtTime(target.pendingSeconds,
+                upTime + ViewConfiguration.getDoubleTapTimeout() + 1L);
+    }
+
+    private static void observeLongPress(Window window, Target target, MotionEvent event) {
+        if (window.holding != null && !window.taps.isActive(window.holding)) cancelHold(window);
+        if (event.getActionMasked() != MotionEvent.ACTION_DOWN || target == null
+                || !hasPreview(target) || !window.taps.isActive(target)) return;
+        cancelHold(window);
+        window.holding = target;
+        float x = event.getRawX();
+        float y = event.getRawY();
+        window.longPress = () -> {
+            window.holding = null;
+            window.longPress = null;
+            TextView clock = target.view.get();
+            View root = clock == null ? null : clock.getRootView();
+            if (!config.enabled || !hasPreview(target) || root == null || WINDOWS.get(root) != window
+                    || !window.taps.isActive(target) || hit(root, x, y) != target) return;
+            window.taps.reset();
+            window.previewed = target;
+            suppressClick(target);
+            try {
+                features.onPreview(clock);
+                feedback(clock, HapticFeedbackConstants.LONG_PRESS);
+            } catch (Throwable error) {
+                log("network preview gesture failed: " + error);
+            }
+        };
+        MainThread.requireHandler().postAtTime(window.longPress,
+                event.getDownTime() + ViewConfiguration.getLongPressTimeout());
+    }
+
+    private static void suppressClick(Target target) {
+        target.suppressClickUntil = SystemClock.uptimeMillis() + ViewConfiguration.getDoubleTapTimeout();
+    }
+
+    private static void feedback(TextView clock, int feedback) {
+        if (config.gestureHaptic) clock.performHapticFeedback(feedback);
     }
 
     private static Target hit(View root, float x, float y) {
@@ -268,6 +404,27 @@ final class ClockGestures {
         target.pendingClick = null;
     }
 
+    private static void cancelSeconds(Target target) {
+        if (target.pendingSeconds == null) return;
+        Handler handler = MainThread.handler();
+        if (handler != null) handler.removeCallbacks(target.pendingSeconds);
+        target.pendingSeconds = null;
+    }
+
+    private static void cancelHold(Window window) {
+        if (window.longPress == null) return;
+        Handler handler = MainThread.handler();
+        if (handler != null) handler.removeCallbacks(window.longPress);
+        window.longPress = null;
+        window.holding = null;
+    }
+
+    private static void resetGesture(Window window) {
+        cancelHold(window);
+        window.taps.reset();
+        window.previewed = null;
+    }
+
     private static void prune(View root) {
         if (root == null) return;
         for (Target target : TARGETS.values()) {
@@ -281,9 +438,11 @@ final class ClockGestures {
         for (Map.Entry<TextView, Target> entry : TARGETS.entrySet()) {
             entry.getKey().removeOnAttachStateChangeListener(entry.getValue());
             cancelPendingClick(entry.getValue());
+            cancelSeconds(entry.getValue());
         }
+        for (Window window : WINDOWS.values()) resetGesture(window);
         TARGETS.clear(); WINDOWS.clear();
-        callback = null; config = ClockConfig.safeFallback(); replayingClick = false;
+        callback = null; features = null; config = ClockConfig.safeFallback(); replayingClick = false;
         reportedDispatchFailure = false; reportedClickFailure = false;
         nativeHooksEnabled = false; // A Robolectric test must not invoke Vector's native hook engine.
     }
@@ -296,20 +455,24 @@ final class ClockGestures {
         final boolean shade;
         WeakReference<View> root;
         Runnable pendingClick;
+        Runnable pendingSeconds;
         long suppressClickUntil;
         Target(TextView view, boolean shade) { this.view = new WeakReference<>(view); this.shade = shade; }
         @Override public void onViewAttachedToWindow(View view) { bind((TextView) view, this); }
         @Override public void onViewDetachedFromWindow(View view) {
             cancelPendingClick(this);
+            cancelSeconds(this);
             View oldRoot = root == null ? null : root.get();
             Window window = oldRoot == null ? null : WINDOWS.get(oldRoot);
-            if (window != null) window.taps.reset();
+            if (window != null) resetGesture(window);
             prune(oldRoot);
         }
     }
 
     private static final class Window {
         final ClockTapTracker taps;
+        Target holding, previewed;
+        Runnable longPress;
         long lastTime = -1, lastDown = -1, nextHookAttempt;
         int lastAction = -1, lastPointers, lastX, lastY;
         Window(View root) {

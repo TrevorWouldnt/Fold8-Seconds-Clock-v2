@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="network_clock_title">Network time</string>
+    <string name="network_clock_local">Device time: %1$s</string>
+    <string name="network_clock_network">Network time: %1$s</string>
+    <string name="network_clock_difference">Device offset: %1$+d s</string>
+    <string name="network_clock_checking">Checking network time…</string>
+    <string name="network_clock_unavailable">Network time unavailable</string>
+    <string name="network_clock_refresh">Refresh network time</string>
+    <string name="network_clock_sync">Sync device time</string>
+    <string name="network_clock_sync_enabled">Automatic date and time is on</string>
+    <string name="network_clock_sync_unavailable">Date and time settings are unavailable</string>
+    <string name="network_clock_hint">Touch and hold the status bar clock to open a movable time preview.</string>
+    <string name="network_clock_close">Close time preview</string>
+    <string name="network_clock_resize">Resize time preview</string>
+    <string name="network_clock_preview_local">Local time</string>
+</resources>

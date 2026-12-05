@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Task terminology adapted from ClockSeconds 1.3.2 © kelebao (MIT). -->
+<resources>
+    <string name="lab_task_title">کارها</string>
+    <string name="lab_task_add">افزودن وظیفه</string>
+    <string name="lab_task_empty">بدون کار</string>
+    <string name="lab_task_limit">می‌توانید حداکثر %1$d وظیفه ذخیره کنید.</string>
+    <string name="lab_task_unnamed">کار %1$d</string>
+    <string name="lab_task_finished">انجام شد</string>
+    <string name="lab_task_edit">ویرایش</string>
+    <string name="lab_task_edit_named">ویرایش %1$s</string>
+    <string name="lab_task_hourly">هر ساعت</string>
+    <string name="lab_task_daily">هر روز</string>
+    <string name="lab_task_weekly">هر هفته</string>
+    <string name="lab_task_once">یک‌بار</string>
+    <string name="lab_task_summary_daily">هر روز ساعت %1$s</string>
+    <string name="lab_task_summary_weekly">هر %1$s ساعت %2$s</string>
+    <string name="lab_task_summary_once">%1$s ساعت %2$s</string>
+    <string name="lab_task_advance_value">%1$d دقیقه زودتر</string>
+    <string name="lab_task_duration_value">%1$d دقیقه</string>
+    <string name="lab_task_name">نام کار</string>
+    <string name="lab_task_repeat">محرک</string>
+    <string name="lab_task_date">تاریخ</string>
+    <string name="lab_task_weekday">روز هفته</string>
+    <string name="lab_task_time">زمان</string>
+    <string name="lab_task_action">عمل</string>
+    <string name="lab_task_show">روشن کردن ثانیه‌ها</string>
+    <string name="lab_task_hide">پنهان کردن ثانیه‌ها</string>
+    <string name="lab_task_temporary_palette">استفاده از رنگ‌ها در طول وظیفه</string>
+    <string name="lab_task_change_palette">تغییر رنگ‌ها</string>
+    <string name="lab_task_system_theme">نمایهٔ سیستم</string>
+    <string name="lab_task_theme_keep">حفظ نمایهٔ فعلی سیستم</string>
+    <string name="lab_task_theme_light">فعال کردن نمایهٔ روشن سیستم</string>
+    <string name="lab_task_theme_dark">فعال کردن نمایهٔ تیرهٔ سیستم</string>
+    <string name="lab_task_advance">شروع زودتر</string>
+    <string name="lab_task_duration">مدت</string>
+    <string name="lab_task_save">ذخیره</string>
+    <string name="lab_task_delete">حذف کار</string>
+    <string name="lab_task_palette_required">دست‌کم یک پالت اضافه کنید.</string>
+    <string name="lab_task_future_required">تاریخ و زمانی در آینده انتخاب کنید.</string>
+    <string name="lab_task_palette_description">با هر اجرای وظیفه، رنگ‌ها به همین ترتیب عوض می‌شوند.</string>
+    <string name="lab_task_up">انتقال به بالا</string>
+    <string name="lab_task_remove">حذف</string>
+    <string name="lab_task_choose_palette">افزودن پالت ذخیره‌شده</string>
+    <string name="lab_task_create_palette">سفارشی کردن پالت</string>
+    <string name="lab_task_confirm_delete">این وظیفهٔ زمان‌بندی‌شده حذف شود؟</string>
+    <string name="lab_task_save_failed">ذخیرهٔ وظایف زمان‌بندی‌شده ممکن نبود.</string>
+    <string name="lab_task_range">عددی از %1$d تا %2$d وارد کنید.</string>
+</resources>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="network_clock_title">Heure du réseau</string>
+    <string name="network_clock_local">Heure de l’appareil : %1$s</string>
+    <string name="network_clock_network">Heure du réseau : %1$s</string>
+    <string name="network_clock_difference">Écart de l’appareil : %1$+d s</string>
+    <string name="network_clock_checking">Vérification de l’heure du réseau…</string>
+    <string name="network_clock_unavailable">Heure du réseau indisponible</string>
+    <string name="network_clock_refresh">Actualiser l’heure du réseau</string>
+    <string name="network_clock_sync">Synchroniser l’heure de l’appareil</string>
+    <string name="network_clock_sync_enabled">La date et l’heure automatiques sont activées</string>
+    <string name="network_clock_sync_unavailable">Les paramètres de date et d’heure sont indisponibles</string>
+    <string name="network_clock_hint">Appuyez longuement sur l’horloge de la barre d’état pour ouvrir un aperçu déplaçable.</string>
+    <string name="network_clock_close">Fermer l’aperçu de l’heure</string>
+    <string name="network_clock_resize">Redimensionner l’aperçu de l’heure</string>
+    <string name="network_clock_preview_local">Heure locale</string>
+</resources>

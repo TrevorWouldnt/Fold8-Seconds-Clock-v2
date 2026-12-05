@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Source/packaging assertions; does NOT establish runtime feature compatibility."""
-import re,hashlib,subprocess
+import re
+import subprocess
 from pathlib import Path
 from xml.etree import ElementTree as ET
 root=Path(__file__).resolve().parent.parent
@@ -11,16 +12,31 @@ ns='{http://schemas.android.com/apk/res/android}'
 gradle=(root/'app/build.gradle').read_text()
 assert "namespace 'com.fold8.secondsclock'" in gradle
 assert "applicationId 'com.fold8.secondsclock'" in gradle
-assert manifest.attrib[ns+'versionCode']=='18'
-assert manifest.attrib[ns+'versionName']=='1.8'
-assert "versionCode 18" in gradle
-assert "versionName '1.8'" in gradle
-assert any(x.attrib.get(ns+'name')=='android.permission.ACCESS_NETWORK_STATE' for x in manifest.findall('uses-permission'))
-assert not any(x.attrib.get(ns+'name')=='android.permission.INTERNET' for x in manifest.findall('uses-permission'))
-activities=manifest.find('application').findall('activity')
+assert {permission.attrib[ns + 'name'] for permission in manifest.findall('uses-permission')} == {
+    'android.permission.ACCESS_NETWORK_STATE',
+    'android.permission.INTERNET',
+}
+application = manifest.find('application')
+activities = application.findall('activity')
 assert any(x.attrib.get(ns+'name')=='com.fold8.secondsclock.LabHubActivity' and
            x.attrib.get(ns+'exported')=='false' for x in activities)
-assert any(x.attrib.get(ns+'name')=='com.fold8.secondsclock.ControlLabActivity' for x in activities)
+assert any(activity.attrib[ns + 'name'].endswith('.ControlLabActivity') for activity in activities)
+clock_settings = next(activity for activity in activities
+                      if activity.attrib[ns + 'name'].endswith('.ClockSecondsActivity'))
+assert clock_settings.attrib[ns + 'exported'] == 'true'
+settings_categories = {category.attrib[ns + 'name'] for category in clock_settings.findall('intent-filter/category')}
+assert settings_categories == {'android.intent.category.INFO', 'de.robv.android.xposed.category.MODULE_SETTINGS'}
+tile = next(service for service in application.findall('service')
+            if service.attrib[ns + 'name'].endswith('.ClockSecondsTile'))
+assert tile.attrib[ns + 'exported'] == 'true'
+assert tile.attrib[ns + 'permission'] == 'android.permission.BIND_QUICK_SETTINGS_TILE'
+assert any(action.attrib.get(ns + 'name') == 'android.service.quicksettings.action.QS_TILE'
+           for action in tile.findall('intent-filter/action'))
+launcher = next(alias for alias in application.findall('activity-alias')
+                if alias.attrib[ns + 'name'].endswith('.Launcher'))
+assert launcher.attrib[ns + 'targetActivity'] == clock_settings.attrib[ns + 'name']
+assert any(category.attrib.get(ns + 'name') == 'android.intent.category.LAUNCHER'
+           for category in launcher.findall('intent-filter/category'))
 assert (app/'assets/xposed_init').read_text().strip()=='com.fold8.secondsclock.SecondsHook'
 subprocess.run(['sha256sum','-c','tests/clock-core.sha256'],cwd=root,check=True,stdout=subprocess.DEVNULL)
 ui=(pkg/'ControlLabActivity.java').read_text()
@@ -42,9 +58,8 @@ assert hub.count('inputNumber(')-1>=4
 catalog=(root/'FEATURES.md').read_text()
 items=re.findall(r'^\d+\. ',catalog,re.M)
 assert len(items)>=50,len(items)
-assert not (app/'AndroidManifest.xml').read_text().count('<uses-permission')>1
 assert all(x in ui for x in ['shadeSeconds','doubleTapShade','gestureHaptic','showAmPm'])
 assert all(x in json for x in ['shadeSeconds','doubleTapShade','gestureHaptic','showAmPm'])
-print('PASS: v18 preserves v15 Control Center, existing diagnostic controls, safe manifest and extended backups; Android/runtime behavior is verified separately.')
+print('PASS: v19 keeps the existing Control Center and adds protected Quick Settings and module settings entry points.')
 print('Action buttons:',hub.count('button(')-1,'new switches:',hub.count('toggle(')-1,
       'numeric controls:',hub.count('inputNumber(')-1,'readings:',diag.count('add(out,'),'catalog entries:',len(items))

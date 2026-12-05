@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Task terminology adapted from ClockSeconds 1.3.2 © kelebao (MIT). -->
+<resources>
+    <string name="lab_task_title">사용자 작업</string>
+    <string name="lab_task_add">작업 추가</string>
+    <string name="lab_task_empty">작업 없음</string>
+    <string name="lab_task_limit">최대 %1$d개의 작업을 저장할 수 있습니다.</string>
+    <string name="lab_task_unnamed">작업 %1$d</string>
+    <string name="lab_task_finished">완료</string>
+    <string name="lab_task_edit">수정</string>
+    <string name="lab_task_edit_named">%1$s 수정</string>
+    <string name="lab_task_hourly">매시간</string>
+    <string name="lab_task_daily">매일</string>
+    <string name="lab_task_weekly">매주</string>
+    <string name="lab_task_once">한 번</string>
+    <string name="lab_task_summary_daily">매일 %1$s</string>
+    <string name="lab_task_summary_weekly">매주 %1$s %2$s</string>
+    <string name="lab_task_summary_once">%1$s %2$s</string>
+    <string name="lab_task_advance_value">%1$d분 전</string>
+    <string name="lab_task_duration_value">%1$d분</string>
+    <string name="lab_task_name">작업 이름</string>
+    <string name="lab_task_repeat">트리거</string>
+    <string name="lab_task_date">날짜</string>
+    <string name="lab_task_weekday">요일</string>
+    <string name="lab_task_time">시간</string>
+    <string name="lab_task_action">동작</string>
+    <string name="lab_task_show">초 표시</string>
+    <string name="lab_task_hide">초 숨기기</string>
+    <string name="lab_task_temporary_palette">작업 중 팔레트 사용</string>
+    <string name="lab_task_change_palette">팔레트 변경</string>
+    <string name="lab_task_system_theme">시스템 테마</string>
+    <string name="lab_task_theme_keep">현재 시스템 테마 유지</string>
+    <string name="lab_task_theme_light">시스템 라이트 테마 사용</string>
+    <string name="lab_task_theme_dark">시스템 다크 테마 사용</string>
+    <string name="lab_task_advance">미리 시작</string>
+    <string name="lab_task_duration">지속 시간</string>
+    <string name="lab_task_save">저장</string>
+    <string name="lab_task_delete">작업 삭제</string>
+    <string name="lab_task_palette_required">팔레트를 하나 이상 추가하세요.</string>
+    <string name="lab_task_future_required">미래의 날짜와 시간을 선택하세요.</string>
+    <string name="lab_task_palette_description">작업이 실행될 때마다 이 순서로 색상이 바뀝니다.</string>
+    <string name="lab_task_up">위로 이동</string>
+    <string name="lab_task_remove">삭제</string>
+    <string name="lab_task_choose_palette">저장된 팔레트 추가</string>
+    <string name="lab_task_create_palette">팔레트 맞춤 설정</string>
+    <string name="lab_task_confirm_delete">이 예약 작업을 삭제할까요?</string>
+    <string name="lab_task_save_failed">예약 작업을 저장할 수 없습니다.</string>
+    <string name="lab_task_range">%1$d에서 %2$d 사이의 숫자를 입력하세요.</string>
+</resources>

@@ -5,7 +5,7 @@ import android.view.MotionEvent;
 import java.lang.ref.WeakReference;
 
 /**
- * Recognizes a double tap from a window's observed events, without consuming or
+ * Recognizes taps from a window's observed events, without consuming or
  * changing those events. Use a separate instance for each window. Coordinates
  * must share one space (normally raw screen coordinates) throughout a sequence.
  */
@@ -122,6 +122,10 @@ final class ClockTapTracker {
     /** Returns -1 after reset, expiration, cancellation, or a completed double tap. */
     long getPendingFirstTapUpTime() {
         return firstUpTime;
+    }
+
+    boolean isActive(Object target) {
+        return target != null && downTime >= 0 && downTarget != null && downTarget.get() == target;
     }
 
     /** A delayed Samsung single-click should wait while the second tap is down. */

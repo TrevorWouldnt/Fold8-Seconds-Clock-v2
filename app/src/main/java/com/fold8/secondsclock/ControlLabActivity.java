@@ -48,7 +48,7 @@ import java.util.List;
 /**
  * Fold8 Control Lab v1.5. New Control Center features affect the app only.
  * The Samsung status bar hook, provider, and clock preference contract are unchanged from v0.7.
- * Built with native Android widgets; no Compose/AndroidX or network permissions required.
+ * Built with native Android widgets.
  */
 public final class ControlLabActivity extends Activity {
     private static final int WHITE = Color.rgb(247, 249, 255);
@@ -86,6 +86,7 @@ public final class ControlLabActivity extends Activity {
     private LinearLayout pinnedPreview;
     private Button demoBackgroundButton;
     private boolean previewLightBackground=false;
+    private ClockConfig beforeClockSeconds;
     // Only used by Control Lab's preview. No timers are created inside SystemUI.
     private final Handler previewHandler = new Handler(Looper.getMainLooper());
     private final Runnable previewTick = new Runnable() {
@@ -121,6 +122,11 @@ public final class ControlLabActivity extends Activity {
             if(bubbleAutoSwitch!=null)bubbleAutoSwitch.setChecked(stored.bubbleAuto);
             if(shadeSecondsSwitch!=null && !shadeSecondsSwitch.isPressed())
                 shadeSecondsSwitch.setChecked(stored.shadeSeconds);
+        }
+        if (beforeClockSeconds != null) {
+            ClockConfig stored = ClockConfig.loadLocal(this);
+            if (beforeClockSeconds.seconds != stored.seconds) secondsSwitch.setChecked(stored.seconds);
+            beforeClockSeconds = null;
         }
     }
 
@@ -302,6 +308,14 @@ public final class ControlLabActivity extends Activity {
         clockHeading.setLetterSpacing(.13f);
         clockHeading.setPadding(dp(4), dp(12), 0, dp(13));
         main.addView(clockHeading);
+
+        Button clockSeconds = actionButton(getString(R.string.clock_seconds_title), true);
+        main.addView(clockSeconds, buttonParams(1));
+        clockSeconds.setOnClickListener(view -> {
+            beforeClockSeconds = ClockConfig.loadLocal(this);
+            startActivity(new Intent(this, ClockSecondsActivity.class)
+                    .addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));
+        });
 
         LinearLayout toggles = card();
         enabledSwitch = createSwitch("Enable clock customization");
