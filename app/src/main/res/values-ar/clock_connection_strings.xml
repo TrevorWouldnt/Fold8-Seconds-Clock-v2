@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clock_seconds_connection_checking">جارٍ التحقق من الاتصال بواجهة النظام…</string>
+    <string name="clock_seconds_connection_inactive">لم تستجب واجهة النظام. تحقق من نطاق الوحدة في Vector وأعد تشغيل واجهة النظام.</string>
+    <string name="clock_seconds_connection_no_clock">استجابت واجهة النظام، لكن لم يُعثر على ساعة شريط الحالة.</string>
+    <string name="clock_seconds_connection_recheck">التحقق من الاتصال</string>
+</resources>

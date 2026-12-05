@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clock_seconds_connection_checking">در حال بررسی اتصال به رابط سیستم…</string>
+    <string name="clock_seconds_connection_inactive">رابط سیستم پاسخ نداد. دامنهٔ ماژول را در Vector بررسی کنید و رابط سیستم را دوباره راه‌اندازی کنید.</string>
+    <string name="clock_seconds_connection_no_clock">رابط سیستم پاسخ داد. ساعت نوار وضعیت پیدا نشد.</string>
+    <string name="clock_seconds_connection_recheck">بررسی اتصال</string>
+</resources>

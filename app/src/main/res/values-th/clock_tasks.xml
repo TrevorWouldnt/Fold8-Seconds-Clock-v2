@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Task terminology adapted from ClockSeconds 1.3.2 © kelebao (MIT). -->
+<resources>
+    <string name="lab_task_title">งานอัตโนมัติ</string>
+    <string name="lab_task_add">เพิ่มงาน</string>
+    <string name="lab_task_empty">ไม่มีงาน</string>
+    <string name="lab_task_limit">บันทึกงานได้สูงสุด %1$d งาน</string>
+    <string name="lab_task_unnamed">งาน %1$d</string>
+    <string name="lab_task_finished">เสร็จสิ้น</string>
+    <string name="lab_task_edit">แก้ไข</string>
+    <string name="lab_task_edit_named">แก้ไข %1$s</string>
+    <string name="lab_task_hourly">ทุกชั่วโมง</string>
+    <string name="lab_task_daily">ทุกวัน</string>
+    <string name="lab_task_weekly">ทุกสัปดาห์</string>
+    <string name="lab_task_once">ครั้งเดียว</string>
+    <string name="lab_task_summary_daily">ทุกวัน เวลา %1$s</string>
+    <string name="lab_task_summary_weekly">ทุกวัน%1$s เวลา %2$s</string>
+    <string name="lab_task_summary_once">%1$s เวลา %2$s</string>
+    <string name="lab_task_advance_value">ก่อน %1$d นาที</string>
+    <string name="lab_task_duration_value">%1$d นาที</string>
+    <string name="lab_task_name">ชื่องาน</string>
+    <string name="lab_task_repeat">ตัวกระตุ้น</string>
+    <string name="lab_task_date">วันที่</string>
+    <string name="lab_task_weekday">วันในสัปดาห์</string>
+    <string name="lab_task_time">เวลา</string>
+    <string name="lab_task_action">การกระทำ</string>
+    <string name="lab_task_show">เปิดวินาที</string>
+    <string name="lab_task_hide">ซ่อนวินาที</string>
+    <string name="lab_task_temporary_palette">ใช้ชุดสีระหว่างทำงาน</string>
+    <string name="lab_task_change_palette">เปลี่ยนชุดสี</string>
+    <string name="lab_task_system_theme">ธีมระบบ</string>
+    <string name="lab_task_theme_keep">ใช้ธีมระบบปัจจุบัน</string>
+    <string name="lab_task_theme_light">เปิดธีมสว่างของระบบ</string>
+    <string name="lab_task_theme_dark">เปิดธีมมืดของระบบ</string>
+    <string name="lab_task_advance">เริ่มก่อนเวลา</string>
+    <string name="lab_task_duration">ระยะเวลา</string>
+    <string name="lab_task_save">บันทึก</string>
+    <string name="lab_task_delete">ลบงาน</string>
+    <string name="lab_task_palette_required">เพิ่มชุดสีอย่างน้อยหนึ่งชุด</string>
+    <string name="lab_task_future_required">เลือกวันที่และเวลาในอนาคต</string>
+    <string name="lab_task_palette_description">สีจะสลับตามลำดับนี้ทุกครั้งที่งานทำงาน</string>
+    <string name="lab_task_up">เลื่อนขึ้น</string>
+    <string name="lab_task_remove">นำออก</string>
+    <string name="lab_task_choose_palette">เพิ่มชุดสีที่บันทึกไว้</string>
+    <string name="lab_task_create_palette">ปรับแต่งชุดสี</string>
+    <string name="lab_task_confirm_delete">ลบงานที่ตั้งเวลาไว้นี้หรือไม่</string>
+    <string name="lab_task_save_failed">บันทึกงานที่ตั้งเวลาไว้ไม่ได้</string>
+    <string name="lab_task_range">ป้อนตัวเลขตั้งแต่ %1$d ถึง %2$d</string>
+</resources>

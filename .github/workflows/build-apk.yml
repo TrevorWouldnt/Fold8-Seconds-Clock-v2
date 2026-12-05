@@ -2,9 +2,9 @@ name: Build research APK
 on:
   workflow_dispatch:
   push:
-    branches: [main, 'codex/control-lab-v18']
+    branches: [main, 'codex/control-lab-v18', 'codex/clockseconds-feature-parity']
   pull_request:
-    branches: [main]
+    branches: [main, 'codex/control-lab-v18']
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -30,39 +30,53 @@ jobs:
           python3 tests/check_source.py
           python3 tests/check_additions.py
           python3 tests/test_sign_helper.py
+      - name: Fetch and verify the Android test runtime
+        shell: bash
+        run: |
+          sdk_version=15-robolectric-12650502-i7
+          sdk_name=android-all-instrumented-$sdk_version.jar
+          sdk_path=org/robolectric/android-all-instrumented/$sdk_version/$sdk_name
+          sdk_jar="$RUNNER_TEMP/$sdk_name"
+          sdk_sha=33c2d7cc4186d4605269d5d411fa1818972c5b30a9f70bfbbd3d430b076af52f
+          for mirror in https://maven-central.storage-download.googleapis.com/maven2 https://repo.maven.apache.org/maven2; do
+            if curl --fail --silent --show-error --location --retry 2 --retry-delay 2 \
+              --connect-timeout 10 --max-time 120 "$mirror/$sdk_path" --output "$sdk_jar" &&
+              printf '%s  %s\n' "$sdk_sha" "$sdk_jar" | sha256sum -c -; then
+              printf 'FOLD8_ROBOLECTRIC_SDK_JAR=%s\n' "$sdk_jar" >> "$GITHUB_ENV"
+              exit 0
+            fi
+          done
+          exit 1
       - name: Test, lint, and build debug APK
         id: validation
         shell: bash
+        env:
+          FOLD8_CI_MAVEN_MIRROR: 'true'
         run: ./gradlew --no-daemon --max-workers=4 :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleRelease 2>&1 | tee build-validation.log
       - name: Report validation results
         if: always() && steps.validation.outcome != 'skipped'
         env:
           VALIDATION_OUTCOME: ${{ steps.validation.outcome }}
         run: python3 tools/report_checks.py
-      - name: Verify module packaging and APK signature
+      - name: Verify and package the APKs
+        id: package
+        shell: bash
         run: |
-          python3 tools/verify_apk.py app/build/outputs/apk/debug/app-debug.apk
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose app/build/outputs/apk/debug/app-debug.apk
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging app/build/outputs/apk/debug/app-debug.apk | grep -F "package: name='com.fold8.secondsclock' versionCode='18'"
-          mkdir -p dist
-          cp app/build/outputs/apk/debug/app-debug.apk dist/Fold8-Control-Lab-v18.apk
-          cp app/build/outputs/apk/release/app-release-unsigned.apk dist/Fold8-Control-Lab-v18-unsigned.apk
-          bash tools/package-sign-helper.sh dist/Fold8-Control-Lab-v18.apk \
-            "$ANDROID_HOME/build-tools/35.0.0/lib/apksigner.jar" dist/sign-v18-with-phone-key.sh 18
-          python3 tests/test_sign_helper_real.py dist/Fold8-Control-Lab-v18.apk \
-            "$ANDROID_HOME/build-tools/35.0.0/lib/apksigner.jar" "$JAVA_HOME" 18
-          cd dist
-          sha256sum Fold8-Control-Lab-v18.apk Fold8-Control-Lab-v18-unsigned.apk > SHA256SUMS
+          version="$(bash tools/package-build-artifacts.sh dist)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          python3 tests/test_sign_helper_real.py "dist/Fold8-Control-Lab-v$version.apk" \
+            "$ANDROID_HOME/build-tools/35.0.0/lib/apksigner.jar" "$JAVA_HOME" "$version"
       - uses: actions/upload-artifact@v4
         with:
-          name: Fold8-Control-Lab-v18-UNTESTED
+          name: Fold8-Control-Lab-v${{ steps.package.outputs.version }}-UNTESTED
           if-no-files-found: error
           retention-days: 30
           path: |
-            dist/Fold8-Control-Lab-v18.apk
-            dist/Fold8-Control-Lab-v18-unsigned.apk
+            dist/Fold8-Control-Lab-v${{ steps.package.outputs.version }}.apk
+            dist/Fold8-Control-Lab-v${{ steps.package.outputs.version }}-unsigned.apk
             dist/SHA256SUMS
-            dist/sign-v18-with-phone-key.sh
+            dist/sign-v${{ steps.package.outputs.version }}-with-phone-key.sh
+            dist/prepare-update-from-archives.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:

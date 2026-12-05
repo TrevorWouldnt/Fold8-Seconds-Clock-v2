@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="network_clock_title">网络时间</string>
+    <string name="network_clock_local">设备时间：%1$s</string>
+    <string name="network_clock_network">网络时间：%1$s</string>
+    <string name="network_clock_difference">设备时间偏差：%1$+d 秒</string>
+    <string name="network_clock_checking">正在获取网络时间…</string>
+    <string name="network_clock_unavailable">无法获取网络时间</string>
+    <string name="network_clock_refresh">刷新网络时间</string>
+    <string name="network_clock_sync">同步设备时间</string>
+    <string name="network_clock_sync_enabled">已开启自动设置日期和时间</string>
+    <string name="network_clock_sync_unavailable">无法打开日期和时间设置</string>
+    <string name="network_clock_hint">长按状态栏时钟即可打开可移动的时间预览。</string>
+    <string name="network_clock_close">关闭时间预览</string>
+    <string name="network_clock_resize">调整时间预览大小</string>
+    <string name="network_clock_preview_local">本地时间</string>
+    <string name="network_clock_cached">估算网络时间：%1$s</string>
+    <string name="network_clock_cached_title">估算时间</string>
+</resources>

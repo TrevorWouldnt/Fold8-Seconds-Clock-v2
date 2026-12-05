@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="network_clock_title">Ώρα δικτύου</string>
+    <string name="network_clock_local">Ώρα συσκευής: %1$s</string>
+    <string name="network_clock_network">Ώρα δικτύου: %1$s</string>
+    <string name="network_clock_difference">Απόκλιση ώρας συσκευής: %1$+d δ.</string>
+    <string name="network_clock_checking">Έλεγχος ώρας δικτύου…</string>
+    <string name="network_clock_unavailable">Η ώρα δικτύου δεν είναι διαθέσιμη</string>
+    <string name="network_clock_refresh">Ανανέωση ώρας δικτύου</string>
+    <string name="network_clock_sync">Συγχρονισμός ώρας συσκευής</string>
+    <string name="network_clock_sync_enabled">Η αυτόματη ημερομηνία και ώρα είναι ενεργή</string>
+    <string name="network_clock_sync_unavailable">Οι ρυθμίσεις ημερομηνίας και ώρας δεν είναι διαθέσιμες</string>
+    <string name="network_clock_hint">Πατήστε παρατεταμένα το ρολόι στη γραμμή κατάστασης για να ανοίξετε μια μετακινούμενη προεπισκόπηση.</string>
+    <string name="network_clock_close">Κλείσιμο προεπισκόπησης ώρας</string>
+    <string name="network_clock_resize">Αλλαγή μεγέθους προεπισκόπησης ώρας</string>
+    <string name="network_clock_preview_local">Τοπική ώρα</string>
+    <string name="network_clock_cached">Εκτίμηση ώρας δικτύου: %1$s</string>
+    <string name="network_clock_cached_title">Εκτίμηση ώρας</string>
+</resources>

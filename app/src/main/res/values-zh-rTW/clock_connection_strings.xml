@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clock_seconds_connection_checking">正在檢查與系統介面的連線…</string>
+    <string name="clock_seconds_connection_inactive">系統介面未回應。請在 Vector 中檢查模組作用範圍，再重新啟動系統介面。</string>
+    <string name="clock_seconds_connection_no_clock">系統介面已回應，但找不到狀態列時鐘。</string>
+    <string name="clock_seconds_connection_recheck">檢查連線</string>
+</resources>

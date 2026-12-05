@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="network_clock_title">Czas sieciowy</string>
+    <string name="network_clock_local">Czas urządzenia: %1$s</string>
+    <string name="network_clock_network">Czas sieciowy: %1$s</string>
+    <string name="network_clock_difference">Odchylenie czasu urządzenia: %1$+d s</string>
+    <string name="network_clock_checking">Sprawdzanie czasu sieciowego…</string>
+    <string name="network_clock_unavailable">Czas sieciowy jest niedostępny</string>
+    <string name="network_clock_refresh">Odśwież czas sieciowy</string>
+    <string name="network_clock_sync">Synchronizuj czas urządzenia</string>
+    <string name="network_clock_sync_enabled">Automatyczna data i godzina są włączone</string>
+    <string name="network_clock_sync_unavailable">Ustawienia daty i godziny są niedostępne</string>
+    <string name="network_clock_hint">Naciśnij i przytrzymaj zegar na pasku stanu, aby otworzyć przesuwany podgląd.</string>
+    <string name="network_clock_close">Zamknij podgląd czasu</string>
+    <string name="network_clock_resize">Zmień rozmiar podglądu czasu</string>
+    <string name="network_clock_preview_local">Czas lokalny</string>
+    <string name="network_clock_cached">Szacowany czas sieciowy: %1$s</string>
+    <string name="network_clock_cached_title">Szacowany czas</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clock_seconds_connection_checking">Έλεγχος σύνδεσης με το SystemUI…</string>
+    <string name="clock_seconds_connection_inactive">Το SystemUI δεν απάντησε. Ελέγξτε το πεδίο εφαρμογής της μονάδας στο Vector και επανεκκινήστε το SystemUI.</string>
+    <string name="clock_seconds_connection_no_clock">Το SystemUI απάντησε. Δεν βρέθηκε ρολόι στη γραμμή κατάστασης.</string>
+    <string name="clock_seconds_connection_recheck">Έλεγχος σύνδεσης</string>
+</resources>

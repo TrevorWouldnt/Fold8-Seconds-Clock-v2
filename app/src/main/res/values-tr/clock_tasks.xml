@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Task terminology adapted from ClockSeconds 1.3.2 © kelebao (MIT). -->
+<resources>
+    <string name="lab_task_title">Görevler</string>
+    <string name="lab_task_add">Görev ekle</string>
+    <string name="lab_task_empty">Görev yok</string>
+    <string name="lab_task_limit">En fazla %1$d görev kaydedebilirsin.</string>
+    <string name="lab_task_unnamed">Görev %1$d</string>
+    <string name="lab_task_finished">Tamamlandı</string>
+    <string name="lab_task_edit">Düzenle</string>
+    <string name="lab_task_edit_named">%1$s görevini düzenle</string>
+    <string name="lab_task_hourly">Her saat</string>
+    <string name="lab_task_daily">Her gün</string>
+    <string name="lab_task_weekly">Her hafta</string>
+    <string name="lab_task_once">Bir kez</string>
+    <string name="lab_task_summary_daily">Her gün %1$s</string>
+    <string name="lab_task_summary_weekly">Her hafta %1$s, %2$s</string>
+    <string name="lab_task_summary_once">%1$s, %2$s</string>
+    <string name="lab_task_advance_value">%1$d dk erken</string>
+    <string name="lab_task_duration_value">%1$d dk</string>
+    <string name="lab_task_name">Görev adı</string>
+    <string name="lab_task_repeat">Tetikleyici</string>
+    <string name="lab_task_date">Tarih</string>
+    <string name="lab_task_weekday">Haftanın günü</string>
+    <string name="lab_task_time">Saat</string>
+    <string name="lab_task_action">Eylem</string>
+    <string name="lab_task_show">Saniyeleri aç</string>
+    <string name="lab_task_hide">Saniyeleri gizle</string>
+    <string name="lab_task_temporary_palette">Görev boyunca paleti kullan</string>
+    <string name="lab_task_change_palette">Paleti değiştir</string>
+    <string name="lab_task_system_theme">Sistem teması</string>
+    <string name="lab_task_theme_keep">Geçerli sistem temasını koru</string>
+    <string name="lab_task_theme_light">Açık sistem temasını etkinleştir</string>
+    <string name="lab_task_theme_dark">Koyu sistem temasını etkinleştir</string>
+    <string name="lab_task_advance">Erken başlat</string>
+    <string name="lab_task_duration">Süre</string>
+    <string name="lab_task_save">Kaydet</string>
+    <string name="lab_task_delete">Görevi sil</string>
+    <string name="lab_task_palette_required">En az bir palet ekle.</string>
+    <string name="lab_task_future_required">İleri bir tarih ve saat seç.</string>
+    <string name="lab_task_palette_description">Görev her çalıştığında renkler bu sırayla değişir.</string>
+    <string name="lab_task_up">Yukarı taşı</string>
+    <string name="lab_task_remove">Kaldır</string>
+    <string name="lab_task_choose_palette">Kayıtlı palet ekle</string>
+    <string name="lab_task_create_palette">Paleti özelleştir</string>
+    <string name="lab_task_confirm_delete">Bu zamanlanmış görev silinsin mi?</string>
+    <string name="lab_task_save_failed">Zamanlanmış görevler kaydedilemedi.</string>
+    <string name="lab_task_range">%1$d ile %2$d arasında bir sayı gir.</string>
+</resources>

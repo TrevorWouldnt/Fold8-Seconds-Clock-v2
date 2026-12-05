@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clock_seconds_connection_checking">SystemUI-თან კავშირი მოწმდება…</string>
+    <string name="clock_seconds_connection_inactive">SystemUI არ პასუხობს. გადაამოწმეთ მოდულის მოქმედების არეალი Vector-ში და გადატვირთეთ SystemUI.</string>
+    <string name="clock_seconds_connection_no_clock">SystemUI გამოეხმაურა. სტატუსის ზოლის საათი ვერ მოიძებნა.</string>
+    <string name="clock_seconds_connection_recheck">კავშირის შემოწმება</string>
+</resources>

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Task terminology adapted from ClockSeconds 1.3.2 © kelebao (MIT). -->
+<resources>
+    <string name="lab_task_title">Tugas</string>
+    <string name="lab_task_add">Tambah tugas</string>
+    <string name="lab_task_empty">Tidak ada tugas</string>
+    <string name="lab_task_limit">Anda dapat menyimpan hingga %1$d tugas.</string>
+    <string name="lab_task_unnamed">Tugas %1$d</string>
+    <string name="lab_task_finished">Selesai</string>
+    <string name="lab_task_edit">Edit</string>
+    <string name="lab_task_edit_named">Edit %1$s</string>
+    <string name="lab_task_hourly">Setiap jam</string>
+    <string name="lab_task_daily">Setiap hari</string>
+    <string name="lab_task_weekly">Setiap minggu</string>
+    <string name="lab_task_once">Sekali</string>
+    <string name="lab_task_summary_daily">Setiap hari pukul %1$s</string>
+    <string name="lab_task_summary_weekly">Setiap %1$s pukul %2$s</string>
+    <string name="lab_task_summary_once">%1$s pukul %2$s</string>
+    <string name="lab_task_advance_value">%1$d menit lebih awal</string>
+    <string name="lab_task_duration_value">%1$d menit</string>
+    <string name="lab_task_name">Nama tugas</string>
+    <string name="lab_task_repeat">Pemicu</string>
+    <string name="lab_task_date">Tanggal</string>
+    <string name="lab_task_weekday">Hari dalam seminggu</string>
+    <string name="lab_task_time">Waktu</string>
+    <string name="lab_task_action">Aksi</string>
+    <string name="lab_task_show">Aktifkan detik</string>
+    <string name="lab_task_hide">Sembunyikan detik</string>
+    <string name="lab_task_temporary_palette">Gunakan palet selama tugas</string>
+    <string name="lab_task_change_palette">Ganti palet</string>
+    <string name="lab_task_system_theme">Tema sistem</string>
+    <string name="lab_task_theme_keep">Pertahankan tema sistem saat ini</string>
+    <string name="lab_task_theme_light">Aktifkan tema terang sistem</string>
+    <string name="lab_task_theme_dark">Aktifkan tema gelap sistem</string>
+    <string name="lab_task_advance">Mulai lebih awal</string>
+    <string name="lab_task_duration">Durasi</string>
+    <string name="lab_task_save">Simpan</string>
+    <string name="lab_task_delete">Hapus tugas</string>
+    <string name="lab_task_palette_required">Tambahkan setidaknya satu palet.</string>
+    <string name="lab_task_future_required">Pilih tanggal dan waktu mendatang.</string>
+    <string name="lab_task_palette_description">Warna berganti dengan urutan ini setiap kali tugas berjalan.</string>
+    <string name="lab_task_up">Pindahkan ke atas</string>
+    <string name="lab_task_remove">Hapus</string>
+    <string name="lab_task_choose_palette">Tambahkan palet tersimpan</string>
+    <string name="lab_task_create_palette">Sesuaikan palet</string>
+    <string name="lab_task_confirm_delete">Hapus tugas terjadwal ini?</string>
+    <string name="lab_task_save_failed">Tugas terjadwal tidak dapat disimpan.</string>
+    <string name="lab_task_range">Masukkan angka antara %1$d dan %2$d.</string>
+</resources>

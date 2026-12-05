@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="network_clock_title">網路時間</string>
+    <string name="network_clock_local">裝置時間：%1$s</string>
+    <string name="network_clock_network">網路時間：%1$s</string>
+    <string name="network_clock_difference">裝置時間偏差：%1$+d 秒</string>
+    <string name="network_clock_checking">正在取得網路時間…</string>
+    <string name="network_clock_unavailable">無法取得網路時間</string>
+    <string name="network_clock_refresh">重新整理網路時間</string>
+    <string name="network_clock_sync">同步裝置時間</string>
+    <string name="network_clock_sync_enabled">已開啟自動設定日期與時間</string>
+    <string name="network_clock_sync_unavailable">無法開啟日期與時間設定</string>
+    <string name="network_clock_hint">長按狀態列時鐘即可開啟可移動的時間預覽。</string>
+    <string name="network_clock_close">關閉時間預覽</string>
+    <string name="network_clock_resize">調整時間預覽大小</string>
+    <string name="network_clock_preview_local">本機時間</string>
+    <string name="network_clock_cached">估計網路時間：%1$s</string>
+    <string name="network_clock_cached_title">估計時間</string>
+</resources>

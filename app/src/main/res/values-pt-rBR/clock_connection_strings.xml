@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clock_seconds_connection_checking">Verificando conexão com o SystemUI…</string>
+    <string name="clock_seconds_connection_inactive">O SystemUI não respondeu. Verifique o escopo do módulo no Vector e reinicie o SystemUI.</string>
+    <string name="clock_seconds_connection_no_clock">O SystemUI respondeu. Nenhum relógio foi encontrado na barra de status.</string>
+    <string name="clock_seconds_connection_recheck">Verificar conexão</string>
+</resources>

@@ -128,6 +128,9 @@ public final class LabHubActivity extends Activity {
     private void clockTools(){
         LinearLayout status=section("Clock workflow","Controls below operate on app settings; they do not restart System UI automatically.");
         button(status,"Open Clock Studio","Return to the live pinned preview and status-bar controls",()->finish());
+        button(status,getString(R.string.clock_seconds_title),null,()->
+            startActivity(new Intent(this, ClockSecondsActivity.class)
+                    .addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)));
         button(status,"Inspect applied clock","Read the configuration currently saved for System UI",()->say(LabData.clockJson(ClockConfig.loadLocal(this))));
         button(status,"Compare with safe defaults","Quickly find every clock value different from factory settings",()->{
             ClockConfig current=ClockConfig.loadLocal(this);String a=LabData.clockJson(current),b=LabData.clockJson(ClockConfig.defaults());

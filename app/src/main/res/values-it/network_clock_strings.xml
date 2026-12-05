@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="network_clock_title">Ora di rete</string>
+    <string name="network_clock_local">Ora del dispositivo: %1$s</string>
+    <string name="network_clock_network">Ora di rete: %1$s</string>
+    <string name="network_clock_difference">Scarto del dispositivo: %1$+d s</string>
+    <string name="network_clock_checking">Verifica dell’ora di rete…</string>
+    <string name="network_clock_unavailable">Ora di rete non disponibile</string>
+    <string name="network_clock_refresh">Aggiorna l’ora di rete</string>
+    <string name="network_clock_sync">Sincronizza l’ora del dispositivo</string>
+    <string name="network_clock_sync_enabled">Data e ora automatiche sono attive</string>
+    <string name="network_clock_sync_unavailable">Le impostazioni di data e ora non sono disponibili</string>
+    <string name="network_clock_hint">Tieni premuto l’orologio nella barra di stato per aprire un’anteprima che puoi spostare.</string>
+    <string name="network_clock_close">Chiudi l’anteprima dell’ora</string>
+    <string name="network_clock_resize">Ridimensiona l’anteprima dell’ora</string>
+    <string name="network_clock_preview_local">Ora locale</string>
+    <string name="network_clock_cached">Ora di rete stimata: %1$s</string>
+    <string name="network_clock_cached_title">Ora stimata</string>
+</resources>

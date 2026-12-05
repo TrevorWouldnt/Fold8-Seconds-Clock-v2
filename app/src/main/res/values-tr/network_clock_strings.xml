@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="network_clock_title">Ağ saati</string>
+    <string name="network_clock_local">Cihaz saati: %1$s</string>
+    <string name="network_clock_network">Ağ saati: %1$s</string>
+    <string name="network_clock_difference">Cihaz saati farkı: %1$+d sn</string>
+    <string name="network_clock_checking">Ağ saati kontrol ediliyor…</string>
+    <string name="network_clock_unavailable">Ağ saati kullanılamıyor</string>
+    <string name="network_clock_refresh">Ağ saatini yenile</string>
+    <string name="network_clock_sync">Cihaz saatini eşitle</string>
+    <string name="network_clock_sync_enabled">Otomatik tarih ve saat açık</string>
+    <string name="network_clock_sync_unavailable">Tarih ve saat ayarlarına erişilemiyor</string>
+    <string name="network_clock_hint">Taşınabilir bir önizleme açmak için durum çubuğundaki saate dokunup basılı tutun.</string>
+    <string name="network_clock_close">Saat önizlemesini kapat</string>
+    <string name="network_clock_resize">Saat önizlemesini yeniden boyutlandır</string>
+    <string name="network_clock_preview_local">Yerel saat</string>
+    <string name="network_clock_cached">Tahmini ağ saati: %1$s</string>
+    <string name="network_clock_cached_title">Tahmini saat</string>
+</resources>

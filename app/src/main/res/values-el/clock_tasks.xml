@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Task terminology adapted from ClockSeconds 1.3.2 © kelebao (MIT). -->
+<resources>
+    <string name="lab_task_title">Εργασίες</string>
+    <string name="lab_task_add">Προσθήκη εργασίας</string>
+    <string name="lab_task_empty">Καμία εργασία</string>
+    <string name="lab_task_limit">Μπορείς να αποθηκεύσεις έως %1$d εργασίες.</string>
+    <string name="lab_task_unnamed">Εργασία %1$d</string>
+    <string name="lab_task_finished">Ολοκληρώθηκε</string>
+    <string name="lab_task_edit">Επεξεργασία</string>
+    <string name="lab_task_edit_named">Επεξεργασία του %1$s</string>
+    <string name="lab_task_hourly">Κάθε ώρα</string>
+    <string name="lab_task_daily">Καθημερινά</string>
+    <string name="lab_task_weekly">Κάθε εβδομάδα</string>
+    <string name="lab_task_once">Μία φορά</string>
+    <string name="lab_task_summary_daily">Καθημερινά στις %1$s</string>
+    <string name="lab_task_summary_weekly">Κάθε %1$s στις %2$s</string>
+    <string name="lab_task_summary_once">%1$s στις %2$s</string>
+    <string name="lab_task_advance_value">%1$d λεπτά νωρίτερα</string>
+    <string name="lab_task_duration_value">%1$d λεπτά</string>
+    <string name="lab_task_name">Όνομα εργασίας</string>
+    <string name="lab_task_repeat">Ενεργοποίηση</string>
+    <string name="lab_task_date">Ημερομηνία</string>
+    <string name="lab_task_weekday">Ημέρα της εβδομάδας</string>
+    <string name="lab_task_time">Ώρα</string>
+    <string name="lab_task_action">Ενέργεια</string>
+    <string name="lab_task_show">Ενεργοποίηση δευτερολέπτων</string>
+    <string name="lab_task_hide">Απόκρυψη δευτερολέπτων</string>
+    <string name="lab_task_temporary_palette">Χρήση παλέτας κατά την εργασία</string>
+    <string name="lab_task_change_palette">Αλλαγή παλέτας</string>
+    <string name="lab_task_system_theme">Θέμα συστήματος</string>
+    <string name="lab_task_theme_keep">Διατήρηση του τρέχοντος θέματος</string>
+    <string name="lab_task_theme_light">Ενεργοποίηση φωτεινού θέματος</string>
+    <string name="lab_task_theme_dark">Ενεργοποίηση σκούρου θέματος</string>
+    <string name="lab_task_advance">Έναρξη νωρίτερα</string>
+    <string name="lab_task_duration">Διάρκεια</string>
+    <string name="lab_task_save">Αποθήκευση</string>
+    <string name="lab_task_delete">Διαγραφή εργασίας</string>
+    <string name="lab_task_palette_required">Πρόσθεσε τουλάχιστον μία παλέτα.</string>
+    <string name="lab_task_future_required">Διάλεξε μελλοντική ημερομηνία και ώρα.</string>
+    <string name="lab_task_palette_description">Τα χρώματα εναλλάσσονται με αυτή τη σειρά κάθε φορά που εκτελείται η εργασία.</string>
+    <string name="lab_task_up">Μετακίνηση πάνω</string>
+    <string name="lab_task_remove">Αφαίρεση</string>
+    <string name="lab_task_choose_palette">Προσθήκη αποθηκευμένης παλέτας</string>
+    <string name="lab_task_create_palette">Προσαρμογή παλέτας</string>
+    <string name="lab_task_confirm_delete">Να διαγραφεί αυτή η προγραμματισμένη εργασία;</string>
+    <string name="lab_task_save_failed">Δεν ήταν δυνατή η αποθήκευση των εργασιών.</string>
+    <string name="lab_task_range">Πληκτρολόγησε έναν αριθμό από %1$d έως %2$d.</string>
+</resources>

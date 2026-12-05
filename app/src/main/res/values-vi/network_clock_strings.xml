@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="network_clock_title">Giờ mạng</string>
+    <string name="network_clock_local">Giờ thiết bị: %1$s</string>
+    <string name="network_clock_network">Giờ mạng: %1$s</string>
+    <string name="network_clock_difference">Độ lệch giờ thiết bị: %1$+d giây</string>
+    <string name="network_clock_checking">Đang kiểm tra giờ mạng…</string>
+    <string name="network_clock_unavailable">Không có giờ mạng</string>
+    <string name="network_clock_refresh">Làm mới giờ mạng</string>
+    <string name="network_clock_sync">Đồng bộ giờ thiết bị</string>
+    <string name="network_clock_sync_enabled">Ngày và giờ tự động đã bật</string>
+    <string name="network_clock_sync_unavailable">Không thể mở phần cài đặt ngày và giờ</string>
+    <string name="network_clock_hint">Chạm và giữ đồng hồ trên thanh trạng thái để mở cửa sổ xem trước có thể di chuyển.</string>
+    <string name="network_clock_close">Đóng cửa sổ xem trước thời gian</string>
+    <string name="network_clock_resize">Đổi kích thước cửa sổ xem trước thời gian</string>
+    <string name="network_clock_preview_local">Giờ địa phương</string>
+    <string name="network_clock_cached">Giờ mạng ước tính: %1$s</string>
+    <string name="network_clock_cached_title">Giờ ước tính</string>
+</resources>

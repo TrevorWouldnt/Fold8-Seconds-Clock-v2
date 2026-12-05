@@ -16,6 +16,8 @@ public final class ClockConfig {
     public static final String RESULT_BUBBLE = "bubbleEnabled";
     public static final String METHOD_TOGGLE_SHADE = "toggleShadeSeconds";
     public static final String RESULT_SHADE = "shadeSeconds";
+    static final String METHOD_TOGGLE_STATUS = "toggleStatusSeconds";
+    static final String RESULT_STATUS = "statusSeconds";
     private static final String PREFS = "fold8_control_lab";
 
     public boolean enabled;
@@ -25,6 +27,21 @@ public final class ClockConfig {
     public boolean doubleTapShade = false;
     public boolean gestureHaptic = true;
     public boolean showAmPm = false;
+    int statusGesture;
+    boolean networkPreview;
+    boolean shadeColor = true;
+    boolean keepColor = true;
+    boolean shadeFollows;
+    int timeSuffix;
+    String palette = "";
+    String tasks = "";
+    String clockName = "";
+    String detectedName = "";
+    long detectionRequest, detectionRequestedAt;
+    boolean detectionAutomatic;
+    long autoTimeRequest, autoTimeRequestedAt;
+    long themeRequest, themeRequestedAt;
+    boolean themeDark;
     public int scale;
     public int weight; // 0 OEM, 1 medium, 2 bold
     public int format; // 0 system, 1 12h, 2 24h
@@ -104,6 +121,25 @@ public final class ClockConfig {
         result.doubleTapShade = p.getBoolean("doubleTapShade", d.doubleTapShade);
         result.gestureHaptic = p.getBoolean("gestureHaptic", d.gestureHaptic);
         result.showAmPm = p.getBoolean("showAmPm", d.showAmPm);
+        ClockExtras extras = ClockExtras.loadLocal(context);
+        result.statusGesture = extras.gesture;
+        result.networkPreview = extras.preview;
+        result.shadeColor = extras.shadeColor;
+        result.keepColor = extras.keepColor;
+        result.shadeFollows = extras.shadeFollows;
+        result.timeSuffix = extras.suffix;
+        result.palette = extras.palette;
+        result.tasks = extras.tasks;
+        result.clockName = extras.clockName;
+        result.detectedName = extras.detected;
+        result.detectionRequest = extras.detectionRequest;
+        result.detectionRequestedAt = extras.detectionRequestedAt;
+        result.detectionAutomatic = extras.detectionAutomatic;
+        result.autoTimeRequest = extras.autoTimeRequest;
+        result.autoTimeRequestedAt = extras.autoTimeRequestedAt;
+        result.themeRequest = extras.themeRequest;
+        result.themeRequestedAt = extras.themeRequestedAt;
+        result.themeDark = extras.themeDark;
         return result;
     }
 
@@ -162,7 +198,45 @@ public final class ClockConfig {
         return next;
     }
 
-    private static void notifyChanged(Context context) {
+    static synchronized boolean setStatusSeconds(Context context, boolean seconds) {
+        if (ClockExtras.currentTask(context).seconds != null) return false;
+        return saveSwitch(context, "seconds", seconds);
+    }
+
+    static synchronized Boolean toggleStatusSeconds(Context context) {
+        if (ClockExtras.currentTask(context).seconds != null) return null;
+        boolean next = !prefs(context).getBoolean("seconds", true);
+        if (!saveSwitch(context, "seconds", next)) {
+            throw new IllegalStateException("Unable to persist status-bar seconds");
+        }
+        return next;
+    }
+
+    static synchronized Boolean toggleStatusFromSystemUi(Context context) {
+        ClockExtras extras = ClockExtras.loadLocal(context);
+        if (extras.gesture == 0 && !extras.preview) {
+            throw new SecurityException("Status-bar clock gestures are disabled");
+        }
+        return toggleStatusSeconds(context);
+    }
+
+    static Boolean toggleStatusRemote(Context context) {
+        Bundle result = context.getContentResolver().call(CONTENT_URI, METHOD_TOGGLE_STATUS, null, null);
+        if (result == null) throw new IllegalStateException("Clock settings provider unavailable");
+        return result.containsKey(RESULT_STATUS) ? result.getBoolean(RESULT_STATUS) : null;
+    }
+
+    static synchronized boolean setShadeSeconds(Context context, boolean seconds) {
+        return saveSwitch(context, "shadeSeconds", seconds);
+    }
+
+    private static boolean saveSwitch(Context context, String key, boolean value) {
+        boolean saved = prefs(context).edit().putBoolean(key, value).commit();
+        if (saved) notifyChanged(context);
+        return saved;
+    }
+
+    static void notifyChanged(Context context) {
         context.getContentResolver().notifyChange(CONTENT_URI, null);
     }
 
@@ -190,6 +264,24 @@ public final class ClockConfig {
         result.doubleTapShade = doubleTapShade;
         result.gestureHaptic = gestureHaptic;
         result.showAmPm = showAmPm;
+        result.statusGesture = statusGesture;
+        result.networkPreview = networkPreview;
+        result.shadeColor = shadeColor;
+        result.keepColor = keepColor;
+        result.shadeFollows = shadeFollows;
+        result.timeSuffix = timeSuffix;
+        result.palette = palette;
+        result.tasks = tasks;
+        result.clockName = clockName;
+        result.detectedName = detectedName;
+        result.detectionRequest = detectionRequest;
+        result.detectionRequestedAt = detectionRequestedAt;
+        result.detectionAutomatic = detectionAutomatic;
+        result.autoTimeRequest = autoTimeRequest;
+        result.autoTimeRequestedAt = autoTimeRequestedAt;
+        result.themeRequest = themeRequest;
+        result.themeRequestedAt = themeRequestedAt;
+        result.themeDark = themeDark;
         return result;
     }
 
@@ -220,6 +312,24 @@ public final class ClockConfig {
             result.doubleTapShade = optionalBoolean(cursor, "doubleTapShade", false);
             result.gestureHaptic = optionalBoolean(cursor, "gestureHaptic", true);
             result.showAmPm = optionalBoolean(cursor, "showAmPm", false);
+            result.statusGesture = optionalInt(cursor, "statusGesture", 0);
+            result.networkPreview = optionalBoolean(cursor, "networkPreview", false);
+            result.shadeColor = optionalBoolean(cursor, "shadeColor", true);
+            result.keepColor = optionalBoolean(cursor, "keepColor", true);
+            result.shadeFollows = optionalBoolean(cursor, "shadeFollows", false);
+            result.timeSuffix = optionalInt(cursor, "timeSuffix", 0);
+            result.palette = optionalString(cursor, "palette");
+            result.tasks = optionalString(cursor, "tasks");
+            result.clockName = optionalString(cursor, "clockName");
+            result.detectedName = optionalString(cursor, "detectedName");
+            result.detectionRequest = optionalLong(cursor, "detectionRequest");
+            result.detectionRequestedAt = optionalLong(cursor, "detectionRequestedAt");
+            result.detectionAutomatic = optionalBoolean(cursor, "detectionAutomatic", false);
+            result.autoTimeRequest = optionalLong(cursor, "autoTimeRequest");
+            result.autoTimeRequestedAt = optionalLong(cursor, "autoTimeRequestedAt");
+            result.themeRequest = optionalLong(cursor, "themeRequest");
+            result.themeRequestedAt = optionalLong(cursor, "themeRequestedAt");
+            result.themeDark = optionalBoolean(cursor, "themeDark", false);
             return result;
         } finally {
             cursor.close();
@@ -227,8 +337,22 @@ public final class ClockConfig {
     }
 
     private static boolean optionalBoolean(Cursor cursor, String name, boolean fallback) {
+        return optionalInt(cursor, name, fallback ? 1 : 0) == 1;
+    }
+
+    private static int optionalInt(Cursor cursor, String name, int fallback) {
         int column = cursor.getColumnIndex(name);
-        return column < 0 ? fallback : cursor.getInt(column) == 1;
+        return column < 0 || cursor.isNull(column) ? fallback : cursor.getInt(column);
+    }
+
+    private static String optionalString(Cursor cursor, String name) {
+        int column = cursor.getColumnIndex(name);
+        return column < 0 || cursor.isNull(column) ? "" : cursor.getString(column);
+    }
+
+    private static long optionalLong(Cursor cursor, String name) {
+        int column = cursor.getColumnIndex(name);
+        return column < 0 || cursor.isNull(column) ? 0 : cursor.getLong(column);
     }
 
     public static int clamp(int n,int low,int high) {return Math.max(low,Math.min(high,n));}

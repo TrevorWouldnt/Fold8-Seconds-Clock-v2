@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="network_clock_title">Мережевий час</string>
+    <string name="network_clock_local">Час пристрою: %1$s</string>
+    <string name="network_clock_network">Мережевий час: %1$s</string>
+    <string name="network_clock_difference">Відхилення часу пристрою: %1$+d с</string>
+    <string name="network_clock_checking">Перевірка мережевого часу…</string>
+    <string name="network_clock_unavailable">Мережевий час недоступний</string>
+    <string name="network_clock_refresh">Оновити мережевий час</string>
+    <string name="network_clock_sync">Синхронізувати час пристрою</string>
+    <string name="network_clock_sync_enabled">Автоматичні дата й час увімкнено</string>
+    <string name="network_clock_sync_unavailable">Налаштування дати й часу недоступні</string>
+    <string name="network_clock_hint">Натисніть і утримуйте годинник у рядку стану, щоб відкрити рухоме вікно перегляду.</string>
+    <string name="network_clock_close">Закрити перегляд часу</string>
+    <string name="network_clock_resize">Змінити розмір вікна перегляду часу</string>
+    <string name="network_clock_preview_local">Місцевий час</string>
+    <string name="network_clock_cached">Орієнтовний мережевий час: %1$s</string>
+    <string name="network_clock_cached_title">Орієнтовний час</string>
+</resources>

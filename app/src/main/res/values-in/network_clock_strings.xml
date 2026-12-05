@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="network_clock_title">Waktu jaringan</string>
+    <string name="network_clock_local">Waktu perangkat: %1$s</string>
+    <string name="network_clock_network">Waktu jaringan: %1$s</string>
+    <string name="network_clock_difference">Selisih waktu perangkat: %1$+d detik</string>
+    <string name="network_clock_checking">Memeriksa waktu jaringan…</string>
+    <string name="network_clock_unavailable">Waktu jaringan tidak tersedia</string>
+    <string name="network_clock_refresh">Perbarui waktu jaringan</string>
+    <string name="network_clock_sync">Sinkronkan waktu perangkat</string>
+    <string name="network_clock_sync_enabled">Tanggal dan waktu otomatis aktif</string>
+    <string name="network_clock_sync_unavailable">Pengaturan tanggal dan waktu tidak tersedia</string>
+    <string name="network_clock_hint">Sentuh dan tahan jam di bilah status untuk membuka pratinjau yang dapat dipindahkan.</string>
+    <string name="network_clock_close">Tutup pratinjau waktu</string>
+    <string name="network_clock_resize">Ubah ukuran pratinjau waktu</string>
+    <string name="network_clock_preview_local">Waktu lokal</string>
+    <string name="network_clock_cached">Perkiraan waktu jaringan: %1$s</string>
+    <string name="network_clock_cached_title">Perkiraan waktu</string>
+</resources>

@@ -1,4 +1,40 @@
-# Fold8 Control Lab v1.8
+# Fold8 Control Lab v2.1
+
+Touch the Clock Seconds heading to scatter the letters from that point. Slide
+your finger across the heading to steer the particles. The title reforms when
+you lift your finger.
+
+Version 20 adds a fresh SystemUI connection check and preserves the manual
+clock rule if automatic detection cannot find a replacement. Scheduled palette
+changes keep their order across time-zone changes and remember which one-time
+occurrences have run. Gradient endpoints can independently follow SystemUI
+text color or inherit a digit color.
+
+The new **Clock Seconds** dashboard is the launcher and Vector settings entry.
+It includes a live clock, tap animation on the title, and a **Control Lab**
+shortcut to the original Clock Studio, Control Center, backups, and tools.
+
+- Status-bar seconds can be switched from the dashboard, the Quick Settings
+  tile, or a single or double tap on Samsung's clock. Long-press opens a
+  movable and resizable network-time preview.
+- Digit colors, eleven gradients, light/dark palettes, custom presets, and
+  live previews share the same renderer. The notification shade can follow
+  the status-bar seconds and colors or retain its independent seconds setting.
+- Clock tasks can run hourly, daily, weekly, or once, override seconds or
+  colors during a window, and rotate through palettes at scheduled times.
+- The dashboard also offers weekday and day-period suffixes, clock detection
+  and resource-name entry, device-time comparison, and release checks.
+
+Version 21 retains package `com.fold8.secondsclock`. For an in-place update
+over a phone-key-signed installation, download the v21 build ZIP and use the signing
+helper from that ZIP with the same original phone key. With the ZIP in
+`Downloads/archives`, extract `prepare-update-from-archives.sh` and run
+`bash prepare-update-from-archives.sh 21` in Termux. The script writes the
+verified update to `Downloads/apps` for manual installation. See
+[BUILD_STATUS.md](BUILD_STATUS.md) for validation and
+[third-party notices](app/src/main/assets/THIRD_PARTY_NOTICES.md) for source attribution.
+
+## v18 background
 
 Built from the owner's **Fold8-Control-Lab-v15** source and APK, preserving Clock
 Studio, live previews, bubble styles/padding, looks A–H, backups/import/export,

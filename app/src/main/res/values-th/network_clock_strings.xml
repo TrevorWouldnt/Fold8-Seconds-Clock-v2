@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="network_clock_title">เวลาเครือข่าย</string>
+    <string name="network_clock_local">เวลาของอุปกรณ์: %1$s</string>
+    <string name="network_clock_network">เวลาเครือข่าย: %1$s</string>
+    <string name="network_clock_difference">ความคลาดเคลื่อนของเวลาอุปกรณ์: %1$+d วินาที</string>
+    <string name="network_clock_checking">กำลังตรวจสอบเวลาเครือข่าย…</string>
+    <string name="network_clock_unavailable">ไม่สามารถใช้เวลาเครือข่ายได้</string>
+    <string name="network_clock_refresh">รีเฟรชเวลาเครือข่าย</string>
+    <string name="network_clock_sync">ซิงค์เวลาของอุปกรณ์</string>
+    <string name="network_clock_sync_enabled">เปิดการตั้งค่าวันที่และเวลาอัตโนมัติแล้ว</string>
+    <string name="network_clock_sync_unavailable">ไม่สามารถเปิดการตั้งค่าวันที่และเวลาได้</string>
+    <string name="network_clock_hint">แตะนาฬิกาบนแถบสถานะค้างไว้เพื่อเปิดหน้าต่างตัวอย่างที่เลื่อนได้</string>
+    <string name="network_clock_close">ปิดตัวอย่างเวลา</string>
+    <string name="network_clock_resize">ปรับขนาดตัวอย่างเวลา</string>
+    <string name="network_clock_preview_local">เวลาท้องถิ่น</string>
+    <string name="network_clock_cached">เวลาเครือข่ายโดยประมาณ: %1$s</string>
+    <string name="network_clock_cached_title">เวลาโดยประมาณ</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clock_seconds_connection_checking">SystemUI 연결 확인 중…</string>
+    <string name="clock_seconds_connection_inactive">SystemUI가 응답하지 않습니다. Vector에서 모듈 범위를 확인하고 SystemUI를 다시 시작하세요.</string>
+    <string name="clock_seconds_connection_no_clock">SystemUI가 응답했지만 상태 표시줄 시계를 찾지 못했습니다.</string>
+    <string name="clock_seconds_connection_recheck">연결 확인</string>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="network_clock_title">زمان شبکه</string>
+    <string name="network_clock_local">زمان دستگاه: %1$s</string>
+    <string name="network_clock_network">زمان شبکه: %1$s</string>
+    <string name="network_clock_difference">اختلاف زمان دستگاه: %1$+d ثانیه</string>
+    <string name="network_clock_checking">در حال بررسی زمان شبکه…</string>
+    <string name="network_clock_unavailable">زمان شبکه در دسترس نیست</string>
+    <string name="network_clock_refresh">تازه‌سازی زمان شبکه</string>
+    <string name="network_clock_sync">همگام‌سازی زمان دستگاه</string>
+    <string name="network_clock_sync_enabled">تنظیم خودکار تاریخ و زمان فعال است</string>
+    <string name="network_clock_sync_unavailable">تنظیمات تاریخ و زمان در دسترس نیست</string>
+    <string name="network_clock_hint">ساعت نوار وضعیت را لمس کنید و نگه دارید تا پیش‌نمایش قابل جابه‌جایی باز شود.</string>
+    <string name="network_clock_close">بستن پیش‌نمایش زمان</string>
+    <string name="network_clock_resize">تغییر اندازهٔ پیش‌نمایش زمان</string>
+    <string name="network_clock_preview_local">زمان محلی</string>
+    <string name="network_clock_cached">زمان تخمینی شبکه: %1$s</string>
+    <string name="network_clock_cached_title">زمان تخمینی</string>
+</resources>

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Task terminology adapted from ClockSeconds 1.3.2 © kelebao (MIT). -->
+<resources>
+    <string name="lab_task_title">自訂任務</string>
+    <string name="lab_task_add">新增工作</string>
+    <string name="lab_task_empty">無任務</string>
+    <string name="lab_task_limit">最多可儲存 %1$d 個工作。</string>
+    <string name="lab_task_unnamed">任務 %1$d</string>
+    <string name="lab_task_finished">已完成</string>
+    <string name="lab_task_edit">編輯</string>
+    <string name="lab_task_edit_named">編輯 %1$s</string>
+    <string name="lab_task_hourly">每小時</string>
+    <string name="lab_task_daily">每天</string>
+    <string name="lab_task_weekly">每週</string>
+    <string name="lab_task_once">僅一次</string>
+    <string name="lab_task_summary_daily">每天 %1$s</string>
+    <string name="lab_task_summary_weekly">每週 %1$s %2$s</string>
+    <string name="lab_task_summary_once">%1$s %2$s</string>
+    <string name="lab_task_advance_value">提前 %1$d 分鐘</string>
+    <string name="lab_task_duration_value">%1$d 分鐘</string>
+    <string name="lab_task_name">任務名稱</string>
+    <string name="lab_task_repeat">觸發方式</string>
+    <string name="lab_task_date">日期</string>
+    <string name="lab_task_weekday">星期</string>
+    <string name="lab_task_time">時間</string>
+    <string name="lab_task_action">動作</string>
+    <string name="lab_task_show">開啟顯秒</string>
+    <string name="lab_task_hide">關閉秒數顯示</string>
+    <string name="lab_task_temporary_palette">工作期間使用配色</string>
+    <string name="lab_task_change_palette">切換配色</string>
+    <string name="lab_task_system_theme">系統主題</string>
+    <string name="lab_task_theme_keep">保留目前的系統主題</string>
+    <string name="lab_task_theme_light">啟用系統淺色主題</string>
+    <string name="lab_task_theme_dark">啟用系統深色主題</string>
+    <string name="lab_task_advance">提前開始</string>
+    <string name="lab_task_duration">持續時長</string>
+    <string name="lab_task_save">儲存</string>
+    <string name="lab_task_delete">刪除任務</string>
+    <string name="lab_task_palette_required">請至少新增一套配色。</string>
+    <string name="lab_task_future_required">請選擇未來的日期和時間。</string>
+    <string name="lab_task_palette_description">工作每次執行時，會依此順序輪換配色。</string>
+    <string name="lab_task_up">上移</string>
+    <string name="lab_task_remove">移除</string>
+    <string name="lab_task_choose_palette">新增已儲存的配色</string>
+    <string name="lab_task_create_palette">自訂配色</string>
+    <string name="lab_task_confirm_delete">刪除此排程工作？</string>
+    <string name="lab_task_save_failed">無法儲存排程工作。</string>
+    <string name="lab_task_range">請輸入 %1$d 到 %2$d 之間的數字。</string>
+</resources>

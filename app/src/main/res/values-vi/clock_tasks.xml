@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Task terminology adapted from ClockSeconds 1.3.2 © kelebao (MIT). -->
+<resources>
+    <string name="lab_task_title">Tác vụ</string>
+    <string name="lab_task_add">Thêm tác vụ</string>
+    <string name="lab_task_empty">Không có tác vụ</string>
+    <string name="lab_task_limit">Bạn có thể lưu tối đa %1$d tác vụ.</string>
+    <string name="lab_task_unnamed">Tác vụ %1$d</string>
+    <string name="lab_task_finished">Đã hoàn tất</string>
+    <string name="lab_task_edit">Chỉnh sửa</string>
+    <string name="lab_task_edit_named">Chỉnh sửa %1$s</string>
+    <string name="lab_task_hourly">Mỗi giờ</string>
+    <string name="lab_task_daily">Hằng ngày</string>
+    <string name="lab_task_weekly">Hằng tuần</string>
+    <string name="lab_task_once">Một lần</string>
+    <string name="lab_task_summary_daily">Hằng ngày lúc %1$s</string>
+    <string name="lab_task_summary_weekly">Mỗi %1$s lúc %2$s</string>
+    <string name="lab_task_summary_once">%1$s lúc %2$s</string>
+    <string name="lab_task_advance_value">sớm %1$d phút</string>
+    <string name="lab_task_duration_value">%1$d phút</string>
+    <string name="lab_task_name">Tên tác vụ</string>
+    <string name="lab_task_repeat">Kích hoạt</string>
+    <string name="lab_task_date">Ngày</string>
+    <string name="lab_task_weekday">Ngày trong tuần</string>
+    <string name="lab_task_time">Giờ</string>
+    <string name="lab_task_action">Hành động</string>
+    <string name="lab_task_show">Bật giây</string>
+    <string name="lab_task_hide">Ẩn giây</string>
+    <string name="lab_task_temporary_palette">Dùng bảng màu khi tác vụ chạy</string>
+    <string name="lab_task_change_palette">Đổi bảng màu</string>
+    <string name="lab_task_system_theme">Giao diện hệ thống</string>
+    <string name="lab_task_theme_keep">Giữ giao diện hệ thống hiện tại</string>
+    <string name="lab_task_theme_light">Bật giao diện sáng của hệ thống</string>
+    <string name="lab_task_theme_dark">Bật giao diện tối của hệ thống</string>
+    <string name="lab_task_advance">Bắt đầu sớm</string>
+    <string name="lab_task_duration">Thời lượng</string>
+    <string name="lab_task_save">Lưu</string>
+    <string name="lab_task_delete">Xóa tác vụ</string>
+    <string name="lab_task_palette_required">Thêm ít nhất một bảng màu.</string>
+    <string name="lab_task_future_required">Chọn ngày và giờ trong tương lai.</string>
+    <string name="lab_task_palette_description">Màu luân phiên theo thứ tự này mỗi khi tác vụ chạy.</string>
+    <string name="lab_task_up">Chuyển lên</string>
+    <string name="lab_task_remove">Xóa</string>
+    <string name="lab_task_choose_palette">Thêm bảng màu đã lưu</string>
+    <string name="lab_task_create_palette">Tùy chỉnh bảng màu</string>
+    <string name="lab_task_confirm_delete">Xóa tác vụ theo lịch này?</string>
+    <string name="lab_task_save_failed">Không lưu được tác vụ theo lịch.</string>
+    <string name="lab_task_range">Nhập một số từ %1$d đến %2$d.</string>
+</resources>
